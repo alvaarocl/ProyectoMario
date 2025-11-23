@@ -3,29 +3,40 @@ Created by Álvaro Carpintero López nov 2025
 Universidad Carlos III de Madrid
 """
 from paquete import Paquete
+import random
 
 class Cinta:
     def __init__(self, id_cinta: int, tipo: str, velocidad: float):
-        self.__id_cinta = id_cinta
-        self.__tipo = tipo              #par, impar, cinta0
-        self.__velocidad = velocidad
-        self.__paquetes = []            # Lista de objetos Paquete
+        self._id_cinta = id_cinta
+        self._velocidad = self._calcular_valocidad(dificultad)
+        self._paquetes = []            # Lista de objetos Paquete
 
     @property
     def id(self):
-        return self.__id_cinta
-
-    @property
-    def tipo(self):
-        return self.__tipo
+        return self._id_cinta
 
     @property
     def velocidad(self):
-        return self.__velocidad
+        return self._velocidad
 
     @property
     def paquetes(self):
-        return self.__paquetes
+        return self._paquetes
+
+    def _calcular_velocidad(self, dificultad):
+        if dificultad.lower() == "facil":
+            return 1
+
+        if dificultad.lower() == "medio":
+            return 1 if self._id % 2 == 0 else 1.5
+
+        if dificultad.lower() == "extremo":
+            return 1.5 if self._id % 2 == 0 else 2
+
+        if dificultad.lower() == "crazy":
+            return random.choice([1, 2])
+
+        raise ValueError("Dificultad inválida")
 
     def agregar_paquete(self, paquete: Paquete):
         if not isinstance(paquete, Paquete):
