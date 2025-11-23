@@ -1,14 +1,67 @@
 class Jefe:
-    def __init__(self, nombre: str = "The Boss"):
+    def __init__(self, dificultad: str, nombre: str = "The Boss"):
         self._nombre = nombre
+        self._fallos = 0
+
+        # Configuración según dificultad
+        if dificultad.lower() == "facil":
+            self._intervalo_eliminar = 3
+            self._puede_eliminar = True
+        elif dificultad.lower() == "medio":
+            self._intervalo_eliminar = 5
+            self._puede_eliminar = True
+        elif dificultad.lower() == "extremo":
+            self._intervalo_eliminar = 5
+            self._puede_eliminar = True
+        elif dificultad.lower() == "crazy":
+            self._intervalo_eliminar = 0
+            self._puede_eliminar = False
+        else:
+            raise ValueError("Dificultad no válida")
+
+        self._repartos = 0  # Para contar paquetes entregados
+
+    # ---------- PROPIEDADES ----------
+    @property
+    def nombre(self):
+        return self._nombre
 
     @property
-    def nombre(self) -> str:
-        return self._nombre
+    def fallos(self):
+        return self._fallos
 
-    def aparecer(self, motivo: str):
-        # Motivo: "caida_paquete" o "fin_descanso"
-        return f"{self._nombre} aparece porque: {motivo}"
+    @property
+    def puede_eliminar_fallos(self):
+        return self._puede_eliminar
+
+    # ---------- MÉTODOS PRINCIPALES ----------
+    def registrar_fallo(self, motivo: str):
+        """
+        Se llama cuando ocurre un fallo en el juego:
+        caída de paquete, retraso, error del jugador...
+        """
+        self._fallos += 1
+        return f"{self._nombre} aparece porque: {motivo}. Fallos totales: {self._fallos}"
+
+    def registrar_reparto(self):
+        """
+        Llamado cuando un paquete llega al camión.
+        Sirve para saber cuándo eliminar fallos.
+        """
+        self._repartos += 1
+
+        if self._puede_eliminar and self._repartos >= self._intervalo_eliminar:
+            self._repartos = 0
+            if self._fallos > 0:
+                self._fallos -= 1
+                return f"{self._nombre} elimina un fallo. Fallos restantes: {self._fallos}"
+
+        return None
+
+    def reiniciar(self):
+        """Reinicia fallos y repartos al empezar un nuevo nivel."""
+        self._fallos = 0
+        self._repartos = 0
 
     def __str__(self):
-        return self._nombre
+        return f"{self._nombre} (fallos actuales: {self._fallos})"
