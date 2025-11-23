@@ -2,6 +2,8 @@
 Created by Álvaro Carpintero López nov 2025
 Universidad Carlos III de Madrid
 """
+from paquete import Paquete
+
 class Cinta:
     def __init__(self, id_cinta: int, tipo: str, velocidad: float):
         self.__id_cinta = id_cinta
