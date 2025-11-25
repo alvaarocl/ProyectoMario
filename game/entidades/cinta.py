@@ -2,59 +2,50 @@
 Created by Álvaro Carpintero López nov 2025
 Universidad Carlos III de Madrid
 """
-from game.entidades.paquete import Paquete
-
+from paquete import Paquete
+import random
 
 class Cinta:
     def __init__(self, id_cinta: int, tipo: str, velocidad: float):
-        # Atributos privados estrictos (doble guion)
-        self.__id_cinta = id_cinta
-        self.__tipo = tipo
-        self.__velocidad = velocidad
-        self.__paquetes = []  # Lista para guardar objetos Paquete
+        self._id_cinta = id_cinta
+        self._velocidad = self._calcular_valocidad(dificultad)
+        self._paquetes = []            # Lista de objetos Paquete
 
     @property
     def id(self):
-        return self.__id_cinta
-
-    @property
-    def tipo(self):
-        return self.__tipo
+        return self._id_cinta
 
     @property
     def velocidad(self):
-        return self.__velocidad
+        return self._velocidad
 
     @property
     def paquetes(self):
-        return self.__paquetes
+        return self._paquetes
+
+    def _calcular_velocidad(self, dificultad):
+        if dificultad.lower() == "facil":
+            return 1
+
+        if dificultad.lower() == "medio":
+            return 1 if self._id % 2 == 0 else 1.5
+
+        if dificultad.lower() == "extremo":
+            return 1.5 if self._id % 2 == 0 else 2
+
+        if dificultad.lower() == "crazy":
+            return random.choice([1, 2])
+
+        raise ValueError("Dificultad inválida")
 
     def agregar_paquete(self, paquete: Paquete):
-        """
-        Agrega un paquete a la cinta solo si es una instancia válida.
-        No usamos 'pass', simplemente el if filtra la acción.
-        """
-        if isinstance(paquete, Paquete):
-            self.__paquetes.append(paquete)
+        if not isinstance(paquete, Paquete):
+            raise TypeError("Solo se pueden agregar objetos de tipo Paquete")
+        self.__paquetes.append(paquete)
 
     def quitar_paquete(self, paquete: Paquete):
-        """
-        Elimina el paquete de la lista si existe en ella.
-        """
         if paquete in self.__paquetes:
             self.__paquetes.remove(paquete)
 
-    def actualizar_movimiento(self):
-        """
-        Avanza la posición de todos los paquetes sobre la cinta.
-        """
-        for paquete in self.__paquetes:
-            # Sumamos la velocidad de la cinta a la posición del paquete
-            nueva_posicion = paquete.posicion_cinta + self.__velocidad
-
-            # Actualizamos la posición usando el setter del paquete
-            paquete.posicion_cinta = int(nueva_posicion)
-
     def __str__(self):
-        cantidad = len(self.__paquetes)
-        return f"Cinta {self.__id_cinta} ({self.__tipo}): Vel {self.__velocidad}, Paquetes: {cantidad}"
+        return f"Cinta {self.__id_cinta} ({self.__tipo}) lleva {len(self.__paquetes)} paquetes"
