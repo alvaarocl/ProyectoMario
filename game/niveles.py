@@ -2,6 +2,8 @@
 Created by Álvaro Carpintero López nov 2025
 Universidad Carlos III de Madrid
 """
+import random
+
 configuracion_niveles = {
     "facil": {
         "num_cintas": 5,
