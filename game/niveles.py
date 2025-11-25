@@ -84,3 +84,4 @@ class Nivel:
     def __str__(self):
         return (f"Nivel {self.__nombre.upper()}: {self.__num_cintas} cintas, "
                 f"Meta {self.__capacidad_camion} paquetes.")
+
