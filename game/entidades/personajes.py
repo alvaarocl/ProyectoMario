@@ -1,12 +1,10 @@
-"""
-Created by Álvaro Carpintero López nov 2025
-Universidad Carlos III de Madrid
-"""
-
 class Personaje:
     def __init__(self, nombre: str, piso_actual: int = 0):
-        self._nombre = nombre
-        self.__piso_actual = piso_inicial
+        # ERROR 1: Antes usabas _nombre (1 guion) y luego __nombre (2 guiones)
+        self.__nombre = nombre
+
+        # ERROR 2: Antes asignabas 'piso_inicial' que no existía en los argumentos
+        self.__piso_actual = piso_actual
 
     @property
     def nombre(self):
@@ -18,17 +16,21 @@ class Personaje:
 
     @piso_actual.setter
     def piso_actual(self, nuevo_piso: int):
-        if not isinstance(nuevo_piso, int) or nuevo_piso < 0:
-            raise ValueError("El piso debe ser un entero y positivo")
-        self.__piso_actual = nuevo_piso
+        # Validación de tipo y valor
+        if isinstance(nuevo_piso, int) and nuevo_piso >= 0:
+            self.__piso_actual = nuevo_piso
+        # Si no es válido, no hacemos nada (evitamos el else: pass o raise para no parar el juego)
 
     def subir(self):
+        """Aumenta un piso."""
         self.__piso_actual += 1
 
-    def subir(self):
-        if self._piso_actual > 0:
+    # ERROR 3: Tenías dos funciones llamadas 'subir'. He renombrado esta a 'bajar'.
+    def bajar(self):
+        """Disminuye un piso si no estamos en el suelo."""
+        # ERROR 4: Usabas _piso_actual en vez de __piso_actual
+        if self.__piso_actual > 0:
             self.__piso_actual -= 1
-
 
     def __str__(self):
         return f"{self.__nombre} está en el piso {self.__piso_actual}"

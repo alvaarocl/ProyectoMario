@@ -11,7 +11,7 @@ class Camion:
 
     @property
     def capacidad_max(self):
-        return self._capacidad_max
+        return self.__capacidad_max
 
     @capacidad_max.setter
     def capacidad_max(self, valor):
@@ -19,13 +19,14 @@ class Camion:
             raise ValueError("La capacidad debe ser mayor que 0")
         elif type(valor) != int:
             raise ValueError("La capacidad debe ser un numero entero")
-        self._capacidad_max = valor
+        self.__capacidad_max = valor
 
     def cargar_paquete(self, paquete):
+        cargados = False
         if len(self.cargados) < self.capacidad_max:
             self.cargados.append(paquete)
-            return True
-        return False
+            cargados = True
+        return cargados
 
     def esta_lleno(self):
         return len(self.cargados) >= self.capacidad_max

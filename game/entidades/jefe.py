@@ -50,13 +50,15 @@ class Jefe:
         """
         self._repartos += 1
 
-        if self._puede_eliminar and self._repartos >= self._intervalo_eliminar:
-            self._repartos = 0
-            if self._fallos > 0:
-                self._fallos -= 1
-                return f"{self._nombre} elimina un fallo. Fallos restantes: {self._fallos}"
+        mensaje = None
 
-        return None
+        if self.__puede_eliminar and self.__repartos >= self.__intervalo_eliminar:
+            self.__repartos = 0
+            if self.__fallos > 0:
+                self.__fallos -= 1
+                mensaje = f"{self.__nombre} elimina un fallo. Fallos restantes: {self.__fallos}"
+
+        return mensaje
 
     def reiniciar(self):
         """Reinicia fallos y repartos al empezar un nuevo nivel."""
