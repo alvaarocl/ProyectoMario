@@ -3,7 +3,7 @@ Created by Álvaro Carpintero López nov 2025
 Universidad Carlos III de Madrid
 """
 class Camion:
-    def __init__(self,capacidad, x=200, y=150): #hay que ver las posiciones reales
+    def __init__(self,capacidad, x=200, y=150):
         self.capacidad_max = capacidad
         self.x = x
         self.y = y
@@ -33,4 +33,3 @@ class Camion:
 
     def vaciar(self):
         self.cargados.clear()
-

@@ -48,7 +48,7 @@ class Jefe:
         Llamado cuando un paquete llega al camión.
         Sirve para saber cuándo eliminar fallos.
         """
-        self._repartos += 1
+        self.__repartos += 1
 
         mensaje = None
 
@@ -62,8 +62,8 @@ class Jefe:
 
     def reiniciar(self):
         """Reinicia fallos y repartos al empezar un nuevo nivel."""
-        self._fallos = 0
-        self._repartos = 0
+        self.__fallos = 0
+        self.__repartos = 0
 
     def __str__(self):
         return f"{self._nombre} (fallos actuales: {self._fallos})"
