@@ -72,6 +72,7 @@ class Nivel:
         return self.__fallos_maximos
 
     def get_velocidad_para_cinta(self):
+        velocidad_final = 0.0
 
         if self.__velocidad_base == -1:
             velocidad_final = round(random.uniform(2.0, 5.0), 1)

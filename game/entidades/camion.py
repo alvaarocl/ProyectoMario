@@ -33,4 +33,3 @@ class Camion:
 
     def vaciar(self):
         self.cargados.clear()
-
