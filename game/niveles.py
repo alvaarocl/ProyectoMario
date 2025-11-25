@@ -2,6 +2,8 @@
 Created by Álvaro Carpintero López nov 2025
 Universidad Carlos III de Madrid
 """
+import random
+
 configuracion_niveles = {
     "facil": {
         "num_cintas": 5,
@@ -70,7 +72,6 @@ class Nivel:
         return self.__fallos_maximos
 
     def get_velocidad_para_cinta(self):
-        velocidad_final = 0.0
 
         if self.__velocidad_base == -1:
             velocidad_final = round(random.uniform(2.0, 5.0), 1)
