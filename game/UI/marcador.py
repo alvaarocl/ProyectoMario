@@ -27,3 +27,15 @@ class Marcador:
     def dibujar(self):
         pyxel.text(475, 5, f"{self.__puntos}", 7)
 
+        x0 = 10
+        y0 = 5
+        tam = 8
+        sep = 10
+        for i in range(self.__fallos_max):
+            x = x0 + i * sep
+            pyxel.rectb(x, y0, tam, tam, 8)
+
+            if i < self.__fallos:
+                pyxel.rect(x, y0, tam, tam, 2)
+            else:
+                pyxel.rect(x, y0, tam, tam, 11)
