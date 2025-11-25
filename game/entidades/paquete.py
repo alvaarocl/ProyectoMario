@@ -5,7 +5,7 @@ Universidad Carlos III de Madrid
 class Paquete:
     def __init__(self, id_paquete: int, contenido: str = "vacío"):
         self._id_paquete = id_paquete
-        self._contenido = contenido          #vacío o lleno
+        self._contenido = contenido
         self._posicion_cinta = 0
 
     @property

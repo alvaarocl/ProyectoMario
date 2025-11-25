@@ -22,10 +22,11 @@ class Camion:
         self._capacidad_max = valor
 
     def cargar_paquete(self, paquete):
+        cargados = False
         if len(self.cargados) < self.capacidad_max:
             self.cargados.append(paquete)
-            return True
-        return False
+            cargados = True
+        return cargados
 
     def esta_lleno(self):
         return len(self.cargados) >= self.capacidad_max
