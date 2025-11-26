@@ -22,7 +22,7 @@ class TableroPruebas:
         # Limpia toda la pantalla
         pyxel.cls(self.bg_color)
 
-        # ------------------------------------------
+        # ------------------------------------------cd
         # EJEMPLO: DIBUJAR PUNTOS EN DISTINTAS ZONAS
         # ------------------------------------------
 
