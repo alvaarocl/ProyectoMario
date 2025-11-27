@@ -16,16 +16,26 @@ class Juego:
         pyxel.cls(6)
 
         #Mario
-        pyxel.blt(20, 240, 0, 0, 0, 16, 16, 0)
+        pyxel.blt(110, 224, 0, 0, 0, 16, 16, 0)
         #Luigi
-        pyxel.blt(492, 240, 0, 16, 16, 16, 16, 0)
+        pyxel.blt(362, 224, 0, 16, 16, 16, 16, 0)
         #Camion
+        pyxel.blt(20, 52, 1, 0, 128, 48, 8, 0)
         pyxel.blt(20, 20, 0, 0, 64, 48, 32, 0)
+
         #Puerta
         pyxel.blt(5, 224, 2, 0, 0, 16, 32, 0)
-
+        #Salida cajas
+        pyxel.blt(432, 230, 1, 0, 168, 80, 16, 0)
+        pyxel.blt(480, 224, 1, 16, 0, 32, 32, 0)
+        #Caida cajas
+        pyxel.blt(150, 240, 2, 16, 48, 32, 16, 1)
+        pyxel.blt(330, 240, 2, 16, 48, 32, 16, 1)
+        #Escaleras graficas
+        pyxel.blt(64, 240, 2, 0, 48, 16, 16, 1)
+        pyxel.blt(80, 229, 2, 16, 48, 32, 16, 1)
         #Cintas
-        y = 240
+        y = 225
         for i in range(9):
             if i % 2 == 0:
                 x1, x2 = 179, 253
@@ -51,7 +61,7 @@ class Juego:
             y -= 30
 
         #Escaleras
-        y = 240
+        y = 210
         for i in range(9):
             if i % 2 == 0:
                 x1, x2 = 102, 362
