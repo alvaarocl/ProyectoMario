@@ -7,12 +7,14 @@ import pyxel
 class Paquete:
     def __init__(self, id_paquete: int, contenido: str = "vacío"):
         self._id_paquete = id_paquete
-        self.__estado = "moviendo"
-        self._posicion_cinta = 0
+        self.cinta_actual = 0          # índice de la cinta en la que está
+        self.piso_paquete = 0          # piso lógico (0,1,2...) donde está el paquete
+        self.__estado = "moviendo"     # "moviendo", "fin_cinta", "entregado", "perdido", "fuera"
         self.__contenido = contenido
-        self.piso_paquete = 0
-        self.posicion_paquete_x = 512
-        self.posicion_paquete_y = 220
+
+        # Estas posiciones se ajustan desde Juego al colocarlo en la cinta
+        self.posicion_paquete_x = 0
+        self.posicion_paquete_y = 0
 
     @property
     def id_paquete(self):
@@ -22,10 +24,6 @@ class Paquete:
     def estado(self):
         return self.__estado
 
-    @property
-    def contenido(self):
-        return self.__contenido
-
     @estado.setter
     def estado(self, nuevo_estado: str):
         estados_validos = ["moviendo", "entregado", "perdido", "fuera", "fin_cinta"]
@@ -34,20 +32,16 @@ class Paquete:
         self.__estado = nuevo_estado
 
     @property
-    def posicion_cinta(self):
-        return self._posicion_cinta
-
-    @posicion_cinta.setter
-    def posicion_cinta(self, nueva_posicion: int):
-        if not isinstance(nueva_posicion, int) or nueva_posicion < 0:
-            raise ValueError("La posicion del paquete en la cinta debe ser entero y positivo")
-        self._posicion_cinta = nueva_posicion
+    def contenido(self):
+        return self.__contenido
 
     def __str__(self):
-        return f"El paquete {self.id_paquete}, que está {self.contenido}, está en la posición {self.posicion_cinta} "
+        return f"Paquete {self.id_paquete}: estado={self.estado}, cinta={self.cinta_actual}, piso={self.piso_paquete}, x={self.posicion_paquete_x}, y={self.posicion_paquete_y}"
 
     def update(self):
+        # De momento no hace nada; la cinta mueve el paquete
         pass
 
     def draw(self):
         pyxel.blt(self.posicion_paquete_x, self.posicion_paquete_y, 0, 24, 136, 16, 16, 0)
+

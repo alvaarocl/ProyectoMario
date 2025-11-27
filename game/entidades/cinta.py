@@ -8,13 +8,12 @@ class Cinta:
 
         self.__id_cinta = id_cinta
         self.__x_inicio = x_inicio
-        self.__x_fin = x_fin
+        self.__x_fin = x_fin     # OJO: SIEMPRE el extremo FINAL de la cinta
         self.__y = y
-        self.__direccion = direccion
-        self.__piso = piso
+        self.__direccion = direccion   # +1: izq→der, -1: der→izq
+        self.__piso = piso             # piso lógico (0,1,2...) donde está esta cinta
         self.__velocidad = velocidad
         self.__paquetes = []
-
 
     @property
     def id(self):
@@ -58,18 +57,23 @@ class Cinta:
 
     def actualizar_movimiento(self):
         for paquete in self.__paquetes:
-            nueva_x = paquete.posicion_paquete_x + self.__velocidad * self.__direccion
 
+            # Por defecto está moviéndose; solo será "fin_cinta" si llega al extremo
+            paquete.estado = "moviendo"
+
+            nueva_x = paquete.posicion_paquete_x + self.__velocidad * self.__direccion
             paquete.posicion_paquete_x = nueva_x
 
+            # Dirección +1 (izquierda → derecha): fin cuando supera x_fin
             if self.__direccion == 1:
                 if nueva_x >= self.__x_fin:
                     paquete.estado = "fin_cinta"
 
-            elif self.__direccion == -1:
-                if nueva_x <= self.__x_inicio:
+            # Dirección -1 (derecha → izquierda): fin cuando baja de x_fin
+            else:
+                if nueva_x <= self.__x_fin:
                     paquete.estado = "fin_cinta"
 
     def __str__(self):
         cantidad = len(self.__paquetes)
-        return f"Cinta {self.__id_cinta}: Vel {self.__velocidad}, Paquetes: {cantidad}"
+        return f"Cinta {self.__id_cinta}: piso={self.__piso}, vel={self.__velocidad}, paquetes={cantidad}"
