@@ -28,8 +28,12 @@ class Juego:
         self.crear_cintas()
 
         #Paquete
+        self.paquetes = []     # Lista global de todos los paquetes
+        self.fallos = 0        # Contador de fallos
+        self.puntos = 0        # Contador de puntos
         self.paquete = Paquete(1)
         self.cintas[0].agregar_paquete(self.paquete)
+        self.paquetes.append(self.paquete)
 
     def crear_cintas(self):
         self.cintas = []
@@ -73,6 +77,7 @@ class Juego:
 
         for cinta in self.cintas:
             cinta.actualizar_movimiento()
+        self.verificar_paquetes_fin_cinta()
 
     def draw(self):
         pyxel.cls(6)
@@ -144,3 +149,91 @@ class Juego:
 
 
 
+    def verificar_paquetes_fin_cinta(self):
+        for paquete in self.paquetes:
+            if paquete.estado == "fin_cinta":
+                if paquete.piso_paquete == 0:         # Determinar qué personaje debe recogerlo
+                    responsable = "mario"
+                elif paquete.piso_paquete % 2 == 0:
+                    responsable = "luigi"
+                else:
+                    responsable = "mario"
+
+                if responsable == "mario":
+                    esta_en_puesto = (self.mario_piso == paquete.piso_paquete)
+                else:
+                    esta_en_puesto = (self.luigi_piso == paquete.piso_paquete)
+
+                if esta_en_puesto:
+                    self.subir_paquete(paquete)
+                else:
+
+                    self.perder_paquete(paquete)
+
+    def subir_paquete(self, paquete):
+
+        # 1. Calcular el siguiente piso
+        siguiente_piso = paquete.piso_actual + 1
+
+        # 2. Verificar si existe la siguiente cinta (máximo piso = 4)
+        if siguiente_piso > 4:
+            # Si no hay más pisos, el paquete se entrega al camión
+            self.entregar_a_camion(paquete)
+            return
+
+        # 3. Buscar las cintas del piso actual y siguiente
+        cinta_actual = None  # Solo UNA cinta
+        cinta_siguiente = None  # Solo UNA cinta
+
+        for cinta in self.cintas:
+            # Tomar la PRIMERA cinta que encuentre de cada piso
+            if cinta.piso == paquete.piso_actual and cinta_actual is None:
+                cinta_actual = cinta
+            elif cinta.piso == siguiente_piso and cinta_siguiente is None:
+                cinta_siguiente = cinta
+
+        # 4. Verificar que encontramos cintas
+        if cinta_actual is None or cinta_siguiente is None:
+            return
+
+        # 5. Remover paquete de TODAS las cintas del piso actual
+        for cinta in [cinta_actual]:
+            if paquete in cinta.paquetes:
+                cinta.paquetes.remove(paquete)
+
+        # 6. Actualizar estado y posición del paquete
+        paquete.piso_paquete = siguiente_piso
+        paquete.estado = "moviendo"
+
+        # 7. Reposicionar el paquete en la nueva cinta
+        if cinta_siguiente.direccion > 0:
+            paquete.posicion_paquete_x = cinta_siguiente.x_inicio
+        else:
+            paquete.posicion_paquete_x = cinta_siguiente.x_fin
+
+        paquete.posicion_paquete_y = cinta_siguiente.y
+
+        # 8. Añadir paquete a la nueva cinta
+        cinta_siguiente.paquetes.append(paquete)
+
+        # 9. Sumar punto por movimiento correcto
+        self.puntos += 1
+
+    def perder_paquete(self, paquete):
+        pass
+
+    def entregar_a_camion(self, paquete):
+        """Entrega un paquete al camión (último nivel)"""
+
+        # 1. Encontrar y remover de la cinta actual
+        cinta_encontrada = False
+        for cinta in self.cintas:
+            if not cinta_encontrada and cinta.piso == paquete.piso_actual and paquete in cinta.paquetes:
+                cinta.paquetes.remove(paquete)
+                cinta_encontrada = True
+
+        # 2. Marcar como entregado
+        paquete.estado = "entregado"
+
+        # 3. Sumar puntos extra por entrega al camión
+        self.puntos += 10
