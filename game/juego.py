@@ -34,6 +34,7 @@ class Juego:
 
         # Creamos un paquete de prueba y lo colocamos en la cinta 0
         self.paquete = Paquete(1)
+
         self.inicializar_paquete_en_cinta0(self.paquete)
         self.paquetes.append(self.paquete)
 
@@ -41,15 +42,19 @@ class Juego:
         self.cintas = []
         y = 225
         for i in range(9):
-            if i % 2 == 0:
+            if i == 0:
+                x_inicio = 512
+                x_fin = 179
+                direccion = -1
+            elif i % 2 == 0:
                 # Cintas pares: derecha → izquierda
-                x_inicio = 253
+                x_inicio = 315
                 x_fin = 179
                 direccion = -1
             else:
                 # Cintas impares: izquierda → derecha
                 x_inicio = 171
-                x_fin = 253
+                x_fin = 320
                 direccion = 1
 
             # piso lógico: dos cintas por piso (0,0,1,1,2,2,...)
@@ -177,24 +182,8 @@ class Juego:
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
 
-            if paquete.estado != "fin_cinta":
-                continue  # si no está EXACTAMENTE al final, no hacemos nada
-
-            cinta = self.cintas[paquete.cinta_actual]
-            piso = cinta.piso  # piso lógico de esa cinta
-
-            # ¿Qué personaje debe recogerlo?
-            if piso % 2 == 0:
-                responsable = "mario"
-                esta_en_puesto = (self.mario_piso == piso)
-            else:
-                responsable = "luigi"
-                esta_en_puesto = (self.luigi_piso == piso)
-
-            if esta_en_puesto:
+            if paquete.estado == "fin_cinta":
                 self.subir_paquete(paquete)
-            else:
-                self.perder_paquete(paquete)
 
     def subir_paquete(self, paquete):
 
@@ -220,10 +209,7 @@ class Juego:
         paquete.estado = "moviendo"
 
         # 6. Reposicionar en la nueva cinta
-        if cinta_nueva.direccion == 1:  # izquierda → derecha
-            paquete.posicion_paquete_x = cinta_nueva.x_inicio
-        else:                           # derecha → izquierda
-            paquete.posicion_paquete_x = cinta_nueva.x_fin
+        paquete.posicion_paquete_x = cinta_nueva.x_inicio
 
         paquete.posicion_paquete_y = cinta_nueva.y - 5
 
