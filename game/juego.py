@@ -70,7 +70,7 @@ class Juego:
                 velocidad=1
             )
             self.cintas.append(cinta)
-            y -= 30
+            y -= 20
 
     def inicializar_paquete_en_cinta0(self, paquete: Paquete):
         cinta0 = self.cintas[0]
@@ -119,8 +119,8 @@ class Juego:
         # Luigi
         pyxel.blt(self.luigi_x, self.luigi_y, 0, 16, 16, 16, 16, 0)
         # Camion
-        pyxel.blt(20, 52, 1, 0, 128, 48, 8, 0)
-        pyxel.blt(20, 20, 0, 0, 64, 48, 32, 0)
+        pyxel.blt(20, 142, 1, 0, 128, 48, 8, 0)
+        pyxel.blt(20, 110, 0, 0, 64, 48, 32, 0)
 
         # Puerta
         pyxel.blt(5, 224, 2, 0, 0, 16, 32, 0)
@@ -147,10 +147,10 @@ class Juego:
                 u, v, w, h = 0, 168, 80, 16
             pyxel.blt(x1, y, 1, u, v, w, h, 0)
             pyxel.blt(x2, y, 1, u, v, w, h, 0)
-            y -= 30
+            y -= 20
 
         # Plataformas
-        y = 240
+        y = 230
         for i in range(9):
             if i % 2 == 0:
                 x1, x2 = 114, 354
@@ -160,10 +160,10 @@ class Juego:
                 u, v, w, h = 0, 128, 48, 8
             pyxel.blt(x1, y, 1, u, v, w, h, 0)
             pyxel.blt(x2, y, 1, u, v, w, h, 0)
-            y -= 30
+            y -= 60
 
         # Escaleras
-        y = 210
+        y = 230
         for i in range(9):
             if i % 2 == 0:
                 x1, x2 = 102, 362
@@ -173,7 +173,7 @@ class Juego:
                 u, v, w, h = 0, 104, 16, 16
             pyxel.blt(x1, y, 0, u, v, w, h, 0)
             pyxel.blt(x2, y, 0, u, v, w, h, 0)
-            y -= 30
+            y -= 60
 
         # Columna central
         for y in [192, 128, 64, 0]:
