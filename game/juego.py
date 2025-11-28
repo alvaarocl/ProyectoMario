@@ -1,7 +1,3 @@
-"""
-Created by Álvaro Carpintero López nov 2025
-Universidad Carlos III de Madrid
-"""
 import pyxel
 from game.entidades.cinta import Cinta
 from game.entidades.paquete import Paquete
