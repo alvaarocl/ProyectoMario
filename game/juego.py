@@ -12,12 +12,12 @@ class Juego:
         pyxel.load("../assets/assets.pyxres")
 
         # Posicion Mario
-        self.mario_x = 110
+        self.mario_x = 145
         self.mario_y = 224
         self.mario_piso = 0
 
         # Posicion Luigi
-        self.luigi_x = 362
+        self.luigi_x = 345
         self.luigi_y = 224
         self.luigi_piso = 0
 
@@ -114,10 +114,7 @@ class Juego:
     def draw(self):
         pyxel.cls(6)
 
-        # Mario
-        pyxel.blt(self.mario_x, self.mario_y, 0, 0, 0, 16, 16, 0)
-        # Luigi
-        pyxel.blt(self.luigi_x, self.luigi_y, 0, 16, 16, 16, 16, 0)
+
         # Camion
         pyxel.blt(20, 142, 1, 0, 128, 48, 8, 0)
         pyxel.blt(20, 110, 0, 0, 64, 48, 32, 0)
@@ -127,6 +124,7 @@ class Juego:
         # Paquete
         self.paquete.draw()
         # Salida cajas
+        pyxel.blt(383, 228, 1, 0, 168, 80, 16, 0)
         pyxel.blt(432, 228, 1, 0, 168, 80, 16, 0)
         pyxel.blt(480, 224, 1, 16, 0, 32, 32, 0)
         # Caída cajas
@@ -149,35 +147,53 @@ class Juego:
             pyxel.blt(x2, y, 1, u, v, w, h, 0)
             y -= 20
 
-        # Plataformas
-        y = 230
-        for i in range(9):
+            # Escaleras
+        y1, y2 = 245, 260
+        for i in range(4):
             if i % 2 == 0:
-                x1, x2 = 114, 354
-                u, v, w, h = 0, 136, 32, 8
+                x1, x2 = 135, 340
+                u, v, w, h = 0, 104, 16, 16
+                y1 -= 41
+                y2 -= 41
             else:
-                x1, x2 = 102, 362
-                u, v, w, h = 0, 128, 48, 8
-            pyxel.blt(x1, y, 1, u, v, w, h, 0)
-            pyxel.blt(x2, y, 1, u, v, w, h, 0)
-            y -= 60
+                x1, x2 = 135, 340
+                u, v, w, h = 0, 104, 16, 16
+                y1 -= 41
+                y2 -= 41
+            pyxel.blt(x1, y1, 0, u, v, w, h, 0)
+            pyxel.blt(x2, y2, 0, u, v, w, h, 0)
 
-        # Escaleras
-        y = 230
-        for i in range(9):
+        # Plataformas
+        y1, y2 = 280, 280
+        for i in range(5):
             if i % 2 == 0:
-                x1, x2 = 102, 362
-                u, v, w, h = 0, 104, 16, 16
+                x1, x2 = 130, 340
+                u, v, w, h = 0, 136, 32, 8
+                y1 -= 41
+                y2 -= 41
             else:
-                x1, x2 = 114, 354
-                u, v, w, h = 0, 104, 16, 16
-            pyxel.blt(x1, y, 0, u, v, w, h, 0)
-            pyxel.blt(x2, y, 0, u, v, w, h, 0)
-            y -= 60
+                if i == 1:
+                    x1, x2 = 130, 340
+                    u, v, w, h = 0, 136, 32, 8
+                    y1 -= 41
+                    y2 -= 25
+                else:
+                    x1, x2 = 130, 340
+                    u, v, w, h = 0, 136, 32, 8
+                    y1 -= 41
+                    y2 -= 41
+            pyxel.blt(x1, y1, 1, u, v, w, h, 0)
+            pyxel.blt(x2, y2, 1, u, v, w, h, 0)
+
 
         # Columna central
         for y in [192, 128, 64, 0]:
             pyxel.blt(240, y, 0, 32, 184, 16, 64, 0)
+
+        # Mario
+        pyxel.blt(self.mario_x, self.mario_y, 0, 0, 0, 16, 16, 0)
+        # Luigi
+        pyxel.blt(self.luigi_x, self.luigi_y, 0, 16, 16, 16, 16, 0)
 
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
