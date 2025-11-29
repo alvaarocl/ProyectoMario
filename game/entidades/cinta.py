@@ -1,51 +1,79 @@
-"""
-Created by Álvaro Carpintero López nov 2025
-Universidad Carlos III de Madrid
-"""
-from paquete import Paquete
-import random
+from game.entidades.paquete import Paquete
 
 class Cinta:
-    def __init__(self, id_cinta: int, tipo: str, velocidad: float):
-        self._id_cinta = id_cinta
-        self._velocidad = self._calcular_valocidad(dificultad)
-        self._paquetes = []            # Lista de objetos Paquete
+    def __init__(self, id_cinta: int, x_inicio: int, x_fin: int, y: int,
+                 direccion: int,
+                 piso: int,
+                 velocidad: float):
+
+        self.__id_cinta = id_cinta
+        self.__x_inicio = x_inicio
+        self.__x_fin = x_fin     # OJO: SIEMPRE el extremo FINAL de la cinta
+        self.__y = y
+        self.__direccion = direccion   # +1: izq→der, -1: der→izq
+        self.__piso = piso             # piso lógico (0,1,2...) donde está esta cinta
+        self.__velocidad = velocidad
+        self.__paquetes = []
 
     @property
     def id(self):
-        return self._id_cinta
+        return self.__id_cinta
+
+    @property
+    def x_inicio(self):
+        return self.__x_inicio
+
+    @property
+    def x_fin(self):
+        return self.__x_fin
+
+    @property
+    def y(self):
+        return self.__y
+
+    @property
+    def direccion(self):
+        return self.__direccion
+
+    @property
+    def piso(self):
+        return self.__piso
 
     @property
     def velocidad(self):
-        return self._velocidad
+        return self.__velocidad
 
     @property
     def paquetes(self):
-        return self._paquetes
-
-    def _calcular_velocidad(self, dificultad):
-        if dificultad.lower() == "facil":
-            return 1
-
-        if dificultad.lower() == "medio":
-            return 1 if self._id % 2 == 0 else 1.5
-
-        if dificultad.lower() == "extremo":
-            return 1.5 if self._id % 2 == 0 else 2
-
-        if dificultad.lower() == "crazy":
-            return random.choice([1, 2])
-
-        raise ValueError("Dificultad inválida")
+        return self.__paquetes
 
     def agregar_paquete(self, paquete: Paquete):
-        if not isinstance(paquete, Paquete):
-            raise TypeError("Solo se pueden agregar objetos de tipo Paquete")
-        self.__paquetes.append(paquete)
+        if isinstance(paquete, Paquete):
+            self.__paquetes.append(paquete)
 
     def quitar_paquete(self, paquete: Paquete):
         if paquete in self.__paquetes:
             self.__paquetes.remove(paquete)
 
+    def actualizar_movimiento(self):
+        for paquete in self.__paquetes:
+
+            # Por defecto está moviéndose; solo será "fin_cinta" si llega al extremo
+            paquete.estado = "moviendo"
+
+            nueva_x = paquete.posicion_paquete_x + self.__velocidad * self.__direccion
+            paquete.posicion_paquete_x = nueva_x
+
+            # Dirección +1 (izquierda → derecha): fin cuando supera x_fin
+            if self.__direccion == 1:
+                if nueva_x >= self.__x_fin:
+                    paquete.estado = "fin_cinta"
+
+            # Dirección -1 (derecha → izquierda): fin cuando baja de x_fin
+            else:
+                if nueva_x <= self.__x_fin:
+                    paquete.estado = "fin_cinta"
+
     def __str__(self):
-        return f"Cinta {self.__id_cinta} ({self.__tipo}) lleva {len(self.__paquetes)} paquetes"
+        cantidad = len(self.__paquetes)
+        return f"Cinta {self.__id_cinta}: piso={self.__piso}, vel={self.__velocidad}, paquetes={cantidad}"
