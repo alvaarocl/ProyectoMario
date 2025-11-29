@@ -1,7 +1,3 @@
-"""
-Created by Álvaro Carpintero López nov 2025
-Universidad Carlos III de Madrid
-"""
 import pyxel
 from game.entidades.cinta import Cinta
 from game.entidades.paquete import Paquete
@@ -22,7 +18,8 @@ class Juego:
         self.luigi_piso = 0
 
         # Pisos jugables (coordenadas Y donde se paran los personajes)
-        self.pisos = [224, 194, 164, 134, 104, 74, 44, 14]
+        self.pisos_mario = [224, 183, 142, 101, 60]
+        self.pisos_luigi = [224, 199, 158, 117, 76]
 
         # Cintas
         self.crear_cintas()
@@ -84,25 +81,25 @@ class Juego:
     def update(self):
         # Movimiento Mario
         if pyxel.btnp(pyxel.KEY_W):
-            if self.mario_piso < len(self.pisos) - 1:
+            if self.mario_piso < len(self.pisos_mario) - 1:
                 self.mario_piso += 1
 
         if pyxel.btnp(pyxel.KEY_S):
             if self.mario_piso > 0:
                 self.mario_piso -= 1
 
-        self.mario_y = self.pisos[self.mario_piso]
+        self.mario_y = self.pisos_mario[self.mario_piso]
 
         # Movimiento Luigi
         if pyxel.btnp(pyxel.KEY_UP):
-            if self.luigi_piso < len(self.pisos) - 1:
+            if self.luigi_piso < len(self.pisos_luigi) - 1:
                 self.luigi_piso += 1
 
         if pyxel.btnp(pyxel.KEY_DOWN):
             if self.luigi_piso > 0:
                 self.luigi_piso -= 1
 
-        self.luigi_y = self.pisos[self.luigi_piso]
+        self.luigi_y = self.pisos_luigi[self.luigi_piso]
 
         # Mover paquetes en cada cinta
         for cinta in self.cintas:
@@ -114,25 +111,41 @@ class Juego:
     def draw(self):
         pyxel.cls(6)
 
+        pyxel.bltm(0, 0, 0, 512, 0, 512, 256)
+
+
+        #Jefe
+        pyxel.blt(442, 168, 2, 0, 0, 16, 32, 0)
+        pyxel.blt(380, 200, 1, 0, 192, 88, 8, 0)
+
 
         # Camion
-        pyxel.blt(20, 142, 1, 0, 128, 48, 8, 0)
-        pyxel.blt(20, 110, 0, 0, 64, 48, 32, 0)
+        pyxel.blt(25, 142, 1, 0, 120, 88, 8, 0)
+        pyxel.blt(65, 110, 0, 0, 64, 48, 32, 0)
+        pyxel.blt(25, 80, 1, 0, 0, 16, 64, 0)
 
         # Puerta
-        pyxel.blt(5, 224, 2, 0, 0, 16, 32, 0)
+        pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
+
         # Paquete
         self.paquete.draw()
+
         # Salida cajas
         pyxel.blt(383, 228, 1, 0, 168, 80, 16, 0)
         pyxel.blt(432, 228, 1, 0, 168, 80, 16, 0)
         pyxel.blt(480, 224, 1, 16, 0, 32, 32, 0)
+
         # Caída cajas
-        pyxel.blt(150, 240, 2, 16, 48, 32, 16, 1)
-        pyxel.blt(330, 240, 2, 16, 48, 32, 16, 1)
+        pyxel.blt(155, 240, 2, 16, 48, 32, 16, 6)
+        pyxel.blt(310, 240, 2, 16, 48, 32, 16, 6)
+        pyxel.blt(360, 240, 2, 16, 48, 32, 16, 6)
+
         # Escaleras gráficas
-        pyxel.blt(64, 240, 2, 0, 48, 16, 16, 1)
-        pyxel.blt(80, 229, 2, 16, 48, 32, 16, 1)
+        pyxel.blt(88, 240, 2, 0, 48, 16, 16, 6)
+        pyxel.blt(102, 229, 2, 16, 48, 32, 16, 6)
+        pyxel.blt(56, 240, 2, 16, 48, 32, 16, 6)
+        pyxel.blt(24, 240, 2, 16, 48, 32, 16, 6)
+        pyxel.blt(0, 240, 2, 16, 48, 32, 16, 6)
 
         # Cintas (solo dibujo, sin lógica)
         y = 228
@@ -151,12 +164,12 @@ class Juego:
         y1, y2 = 245, 260
         for i in range(4):
             if i % 2 == 0:
-                x1, x2 = 135, 340
+                x1, x2 = 145, 340
                 u, v, w, h = 0, 104, 16, 16
                 y1 -= 41
                 y2 -= 41
             else:
-                x1, x2 = 135, 340
+                x1, x2 = 145, 340
                 u, v, w, h = 0, 104, 16, 16
                 y1 -= 41
                 y2 -= 41
