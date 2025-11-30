@@ -57,6 +57,13 @@ class Cinta:
 
     def actualizar_movimiento(self):
         for paquete in self.__paquetes:
+            if self.__id_cinta == 0:
+                if paquete.posicion_paquete_x >= 383:
+                    paquete.estado = "spawn"
+                    paquete.posicion_paquete_x += self.__velocidad * self.__direccion
+                    continue
+                if paquete.estado == "spawn" and paquete.posicion_paquete_x < 383:
+                    paquete.estado = "moviendo"
 
             if paquete.estado == "perdido":
                 paquete.posicion_paquete_y += paquete.vel_caida

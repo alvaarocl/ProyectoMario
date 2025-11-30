@@ -65,7 +65,7 @@ class Juego:
                 y=y,
                 direccion=direccion,
                 piso=piso,
-                velocidad=1
+                velocidad=4
             )
             self.cintas.append(cinta)
             y -= 20
@@ -228,7 +228,18 @@ class Juego:
 
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
+            if paquete.estado == "spawn":
+                continue
+
             if paquete.estado != "fin_cinta":
+                continue
+
+            if paquete.cinta_actual == 0:
+                if self.luigi_piso == 0:
+                    self.subir_paquete(paquete)
+                else:
+                    self.perder_paquete(paquete)
+
                 continue
 
             paquete.piso_paquete = paquete.cinta_actual // 2
@@ -239,7 +250,7 @@ class Juego:
                         paquete_recogido = True
 
             else:
-                if (self.luigi_piso == paquete.piso_paquete + 1):
+                if self.luigi_piso == paquete.piso_paquete + 1:
                         paquete_recogido = True
 
             if paquete_recogido:
