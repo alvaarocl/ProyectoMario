@@ -32,7 +32,7 @@ class Juego:
         self.puntos = 0        # Contador de puntos
 
         #Timer
-        self.tiempo_spawn = 60
+        self.tiempo_spawn = 120
         self.contador_spawn = 0
         self.siguiente_id_paquete = 2
 
@@ -41,6 +41,9 @@ class Juego:
 
         self.inicializar_paquete_en_cinta0(self.paquete)
         self.paquetes.append(self.paquete)
+
+        #Marcador
+        self.marcador = Marcador()
 
     def crear_cintas(self):
         self.cintas = []
@@ -71,7 +74,7 @@ class Juego:
                 y=y,
                 direccion=direccion,
                 piso=piso,
-                velocidad=2
+                velocidad=1
             )
             self.cintas.append(cinta)
             y -= 20
@@ -247,6 +250,9 @@ class Juego:
         # Luigi
         pyxel.blt(self.luigi_x, self.luigi_y, 0, 16, 16, 16, 16, 0)
 
+        #Marcador
+        self.marcador.dibujar()
+
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
             if paquete.cinta_actual == 0 and paquete.estado == "fin_spawn":
@@ -306,7 +312,7 @@ class Juego:
         cinta_nueva.agregar_paquete(paquete)
 
         # 8. Sumar punto
-        self.puntos += 1
+        self.marcador.sumar_punto()
 
     def perder_paquete(self, paquete):
         cinta_actual = self.cintas[paquete.cinta_actual]
@@ -314,8 +320,7 @@ class Juego:
             cinta_actual.quitar_paquete(paquete)
 
         paquete.estado = "perdido"
-        self.fallos += 1
-
+        self.marcador.sumar_fallo()
 
     def entregar_a_camion(self, paquete):
         # Eliminar de su cinta actual
