@@ -28,7 +28,7 @@ class Paquete:
 
     @estado.setter
     def estado(self, nuevo_estado: str):
-        estados_validos = ["moviendo", "entregado", "perdido", "fuera", "fin_cinta","spawn"]
+        estados_validos = ["moviendo", "entregado", "perdido", "fuera", "fin_cinta","spawn", "fin_spawn"]
         if nuevo_estado not in estados_validos:
             raise ValueError("Estado no valido")
         self.__estado = nuevo_estado
