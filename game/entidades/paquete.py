@@ -16,6 +16,8 @@ class Paquete:
         self.posicion_paquete_x = 0
         self.posicion_paquete_y = 0
 
+        self.vel_caida = 0
+
     @property
     def id_paquete(self):
         return self._id_paquete
@@ -26,7 +28,7 @@ class Paquete:
 
     @estado.setter
     def estado(self, nuevo_estado: str):
-        estados_validos = ["moviendo", "entregado", "perdido", "fuera", "fin_cinta"]
+        estados_validos = ["moviendo", "entregado", "perdido", "fuera", "fin_cinta","spawn"]
         if nuevo_estado not in estados_validos:
             raise ValueError("Estado no valido")
         self.__estado = nuevo_estado

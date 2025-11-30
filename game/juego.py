@@ -21,6 +21,7 @@ class Juego:
         self.pisos_mario = [224, 183, 142, 101, 60]
         self.pisos_luigi = [224, 199, 158, 117, 76]
 
+
         # Cintas
         self.crear_cintas()
 
@@ -108,11 +109,28 @@ class Juego:
         # Ver si alguno ha llegado al final de su cinta
         self.verificar_paquetes_fin_cinta()
 
+        self.mario_y = self.pisos_mario[self.mario_piso]
+        self.luigi_y = self.pisos_luigi[self.luigi_piso]
+
+        # Mover cintas
+        for cinta in self.cintas:
+            cinta.actualizar_movimiento()
+
+        # Ver si hay que subir o tirar paquetes
+        self.verificar_paquetes_fin_cinta()
+
+        # --- FÍSICA DE CAÍDA ---
+        for paquete in self.paquetes:
+            if paquete.estado == "perdido":
+                paquete.posicion_paquete_y += 1  # Velocidad de caída
+
+                if paquete.posicion_paquete_y > 260:
+                    paquete.estado = "fuera"
+
     def draw(self):
         pyxel.cls(6)
 
         pyxel.bltm(0, 0, 0, 512, 0, 512, 256)
-
 
         #Jefe
         pyxel.blt(442, 168, 2, 0, 0, 16, 32, 0)
@@ -210,9 +228,24 @@ class Juego:
 
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
+            if paquete.estado != "fin_cinta":
+                continue
 
-            if paquete.estado == "fin_cinta":
+            paquete.piso_paquete = paquete.cinta_actual // 2
+            paquete_recogido = False
+
+            if paquete.cinta_actual % 2 == 0:
+                if self.mario_piso == paquete.piso_paquete:
+                        paquete_recogido = True
+
+            else:
+                if (self.luigi_piso == paquete.piso_paquete + 1):
+                        paquete_recogido = True
+
+            if paquete_recogido:
                 self.subir_paquete(paquete)
+            else:
+                self.perder_paquete(paquete)
 
     def subir_paquete(self, paquete):
 
@@ -239,7 +272,6 @@ class Juego:
 
         # 6. Reposicionar en la nueva cinta
         paquete.posicion_paquete_x = cinta_nueva.x_inicio
-
         paquete.posicion_paquete_y = cinta_nueva.y - 5
 
         # 7. Añadir a la nueva cinta
@@ -249,10 +281,13 @@ class Juego:
         self.puntos += 1
 
     def perder_paquete(self, paquete):
-        # De momento solo lo marcamos como perdido y sumamos fallo
+        cinta_actual = self.cintas[paquete.cinta_actual]
+        if paquete in cinta_actual.paquetes:
+            cinta_actual.quitar_paquete(paquete)
+
         paquete.estado = "perdido"
         self.fallos += 1
-        # Aquí podrías reiniciar el paquete o eliminarlo, según tu diseño
+
 
     def entregar_a_camion(self, paquete):
         # Eliminar de su cinta actual
