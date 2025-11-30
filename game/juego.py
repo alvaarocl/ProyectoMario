@@ -328,3 +328,4 @@ class Juego:
         paquete.estado = "entregado"
         self.puntos += 10
 
+
