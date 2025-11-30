@@ -31,6 +31,11 @@ class Juego:
         self.fallos = 0        # Contador de fallos
         self.puntos = 0        # Contador de puntos
 
+        #Timer
+        self.tiempo_spawn = 60
+        self.contador_spawn = 0
+        self.siguiente_id_paquete = 2
+
         # Creamos un paquete de prueba y lo colocamos en la cinta 0
         self.paquete = Paquete(1)
 
@@ -80,6 +85,11 @@ class Juego:
         paquete.estado = "spawn"
         cinta0.agregar_paquete(paquete)
 
+    def crear_paquete(self):
+        nuevo = Paquete(len(self.paquetes)+1)
+        self.inicializar_paquete_en_cinta0(nuevo)
+        self.paquetes.append(nuevo)
+
     def update(self):
         # Movimiento Mario
         if pyxel.btnp(pyxel.KEY_W):
@@ -102,6 +112,12 @@ class Juego:
                 self.luigi_piso -= 1
 
         self.luigi_y = self.pisos_luigi[self.luigi_piso]
+
+        #Spawn
+        self.contador_spawn += 1
+        if self.contador_spawn >= self.tiempo_spawn:
+            self.contador_spawn = 0
+            self.crear_paquete()
 
         # Mover paquetes en cada cinta
         for cinta in self.cintas:
@@ -150,7 +166,8 @@ class Juego:
 
 
         # Paquete
-        self.paquete.draw()
+        for paquete in self.paquetes:
+            paquete.draw()
 
         # Salida cajas
         pyxel.blt(383, 228, 1, 0, 168, 80, 16, 0)
