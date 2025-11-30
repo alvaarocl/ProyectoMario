@@ -77,7 +77,7 @@ class Juego:
         paquete.piso_paquete = cinta0.piso
         paquete.posicion_paquete_x = cinta0.x_inicio
         paquete.posicion_paquete_y = cinta0.y - 5  # un pelín encima
-        paquete.estado = "moviendo"
+        paquete.estado = "spawn"
         cinta0.agregar_paquete(paquete)
 
     def update(self):
@@ -145,8 +145,9 @@ class Juego:
 
         # Puerta
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
+
         #Marcador
-        self.marcador.dibujar()
+
 
         # Paquete
         self.paquete.draw()
@@ -231,18 +232,14 @@ class Juego:
 
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
-            if paquete.estado == "spawn":
+            if paquete.cinta_actual == 0 and paquete.estado == "fin_spawn":
+                if self.luigi_piso == 0:
+                    paquete.estado = "moviendo"
+                else:
+                    self.perder_paquete(paquete)
                 continue
 
             if paquete.estado != "fin_cinta":
-                continue
-
-            if paquete.cinta_actual == 0:
-                if self.luigi_piso == 0:
-                    self.subir_paquete(paquete)
-                else:
-                    self.perder_paquete(paquete)
-
                 continue
 
             paquete.piso_paquete = paquete.cinta_actual // 2
