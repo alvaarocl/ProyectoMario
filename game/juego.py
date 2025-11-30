@@ -21,6 +21,7 @@ class Juego:
         self.pisos_mario = [224, 183, 142, 101, 60]
         self.pisos_luigi = [224, 199, 158, 117, 76]
 
+
         # Cintas
         self.crear_cintas()
 
@@ -210,9 +211,26 @@ class Juego:
 
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
+            if paquete.estado != "fin_cinta":
+                continue
+            paquete.piso_paquete = paquete.cinta_actual // 2
 
-            if paquete.estado == "fin_cinta":
-                self.subir_paquete(paquete)
+            if paquete.cinta_actual % 2 == 0:
+                responsable ="mario"
+                if self.mario_piso == paquete.piso_paquete:
+                    if paquete.estado == "fin_cinta":
+                        self.subir_paquete(paquete)
+                    else:
+                        self.perder_paquete(paquete)
+
+
+            else:
+                responsable ="luigi"
+                if (self.luigi_piso +1 == paquete.piso_paquete):
+                    if paquete.estado == "fin_cinta":
+                        self.subir_paquete(paquete)
+                    else:
+                        self.perder_paquete(paquete)
 
     def subir_paquete(self, paquete):
 
@@ -239,7 +257,6 @@ class Juego:
 
         # 6. Reposicionar en la nueva cinta
         paquete.posicion_paquete_x = cinta_nueva.x_inicio
-
         paquete.posicion_paquete_y = cinta_nueva.y - 5
 
         # 7. Añadir a la nueva cinta
