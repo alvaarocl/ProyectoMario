@@ -1,6 +1,7 @@
 import pyxel
 from game.entidades.cinta import Cinta
 from game.entidades.paquete import Paquete
+from game.UI.marcador import Marcador
 
 class Juego:
     def __init__(self):
@@ -144,6 +145,8 @@ class Juego:
 
         # Puerta
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
+        #Marcador
+        self.marcador.dibujar()
 
         # Paquete
         self.paquete.draw()
