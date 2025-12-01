@@ -52,5 +52,5 @@ class Marcador:
             else:
                 pyxel.blt(x, y0, 0, u, v, w, h, 0) # Vacío
 
-        if self.__fallos >= self.__fallos_max:
-            pyxel.blt(10, 5, 0, 56, 224, 151, 16, 0)
+        if self.__fallos >= 3:
+            pyxel.blt(10, 30, 0, 56, 208, 151, 16, 0)
