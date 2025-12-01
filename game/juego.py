@@ -50,6 +50,10 @@ class Juego:
         self.jefe_timer = 0
         self.fallos_para_regaño = 3    # Cada cuántos fallos aparece
         self.jefe_duracion = 60        # Cuánto tiempo se queda (60 frames = 1 segundo)
+        
+        #Niveles
+        self.en_menu = True
+        self.nivel_actual = None
 
     def crear_cintas(self):
         self.cintas = []
@@ -84,7 +88,25 @@ class Juego:
             )
             self.cintas.append(cinta)
             y -= 20
-
+            
+      def seleccionar_nivel(self, nivel):
+        self.nivel_actual = nivel
+        self.en_menu = False
+    
+        if nivel == 1:
+            self.tiempo_spawn = 90
+            velocidad = 1
+        elif nivel == 2:
+            self.tiempo_spawn = 60
+            velocidad = 2
+        else:
+            self.tiempo_spawn = 40
+            velocidad = 3
+    
+        # Cambiar velocidad de todas las cintas
+        for cinta in self.cintas:
+            cinta.velocidad = velocidad      
+    
     def inicializar_paquete_en_cinta0(self, paquete: Paquete):
         cinta0 = self.cintas[0]
         paquete.cinta_actual = 0
@@ -100,6 +122,17 @@ class Juego:
         self.paquetes.append(nuevo)
 
     def update(self):
+        #Niveles
+        if self.en_menu:
+            if pyxel.btnp(pyxel.KEY_1):
+                self.seleccionar_nivel(1)
+            if pyxel.btnp(pyxel.KEY_2):
+                self.seleccionar_nivel(2)
+            if pyxel.btnp(pyxel.KEY_3):
+                self.seleccionar_nivel(3)
+            return
+                
+        
         # Movimiento Mario
         if pyxel.btnp(pyxel.KEY_W):
             if self.mario_piso < len(self.pisos_mario) - 1:
@@ -169,6 +202,15 @@ class Juego:
             return   # IMPORTANTE: frena toda la lógica del juego mientras el jefe está activo
 
     def draw(self):
+        
+        if self.en_menu:
+            pyxel.cls(0)
+            pyxel.text(150, 100, "SELECCIONA NIVEL", 7)
+            pyxel.text(150, 120, "1 - FACIL", 11)
+            pyxel.text(150, 135, "2 - NORMAL", 10)
+            pyxel.text(150, 150, "3 - DIFICIL", 8)
+            return
+        
         pyxel.cls(6)
 
         pyxel.bltm(0, 0, 0, 512, 0, 512, 256)
