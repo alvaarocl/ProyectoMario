@@ -22,39 +22,43 @@ class Juego:
         self.pisos_mario = [224, 183, 142, 101, 60]
         self.pisos_luigi = [224, 199, 158, 117, 76]
 
-
         # Cintas
         self.crear_cintas()
 
         # Paquetes
         self.paquetes = []     # Lista global de todos los paquetes
-        self.fallos = 0        # Contador de fallos
-        self.puntos = 0        # Contador de puntos
 
-        #Timer
+        # Timer spawn paquetes
         self.tiempo_spawn = 120
         self.contador_spawn = 0
         self.siguiente_id_paquete = 2
 
         # Creamos un paquete de prueba y lo colocamos en la cinta 0
-        self.paquete = Paquete(1)
+        self.paquete_inicial = Paquete(1)
+        self.inicializar_paquete_en_cinta0(self.paquete_inicial)
+        self.paquetes.append(self.paquete_inicial)
 
-        self.inicializar_paquete_en_cinta0(self.paquete)
-        self.paquetes.append(self.paquete)
-
-        #Marcador
+        # Marcador
         self.marcador = Marcador()
-        
-        #Jefe
+
+        # Jefe
         self.jefe_activo = False
         self.jefe_timer = 0
-        self.fallos_para_regaño = 3    # Cada cuántos fallos aparece
-        self.jefe_duracion = 60        # Cuánto tiempo se queda (60 frames = 1 segundo)
-        
-        #Niveles
-        self.en_menu = True
-        self.nivel_actual = None
+        self.fallos_para_jefe = 2      # Cada cuántos fallos aparece
+        self.jefe_duracion = 60        # Frames que se queda
 
+        # Niveles / estado general
+        self.nivel_seleccionado = None
+        self.cintas_activas = len(self.cintas)
+        self.incremento_paq = 50
+        self.repartos_para_eliminar_fallo = 3
+
+        # "menu" o "juego"
+        self.estado = "menu"
+
+    # -------------------------------------------------
+    #   CONFIGURACIÓN DE CINTAS Y NIVELES
+    # -------------------------------------------------
     def crear_cintas(self):
         self.cintas = []
         y = 225
@@ -88,25 +92,79 @@ class Juego:
             )
             self.cintas.append(cinta)
             y -= 20
-            
-      def seleccionar_nivel(self, nivel):
-        self.nivel_actual = nivel
-        self.en_menu = False
-    
-        if nivel == 1:
-            self.tiempo_spawn = 90
-            velocidad = 1
-        elif nivel == 2:
-            self.tiempo_spawn = 60
-            velocidad = 2
-        else:
-            self.tiempo_spawn = 40
-            velocidad = 3
-    
-        # Cambiar velocidad de todas las cintas
-        for cinta in self.cintas:
-            cinta.velocidad = velocidad      
-    
+
+    def seleccionar_nivel(self, nivel):
+        if nivel == 1:  # Fácil
+            self.cintas_activas = 6  # 0–5
+            for i, cinta in enumerate(self.cintas):
+                if i < self.cintas_activas:
+                    cinta.velocidad = 1
+            self.incremento_paq = 50
+            self.repartos_para_eliminar_fallo = 3
+
+        elif nivel == 2:  # Medio
+            self.cintas_activas = 8  # 0–7
+            for i, cinta in enumerate(self.cintas):
+                if i >= self.cintas_activas:
+                    continue
+                if i == 0:
+                    cinta.velocidad = 1
+                elif i % 2 == 0:
+                    cinta.velocidad = 1
+                else:
+                    cinta.velocidad = 1.5
+            self.incremento_paq = 30
+            self.repartos_para_eliminar_fallo = 5
+
+        elif nivel == 3:  # Extremo
+            self.cintas_activas = 10  # 0–9
+            for i, cinta in enumerate(self.cintas):
+                if i == 0:
+                    cinta.velocidad = 1
+                elif i % 2 == 0:
+                    cinta.velocidad = 1.5
+                else:
+                    cinta.velocidad = 2
+            self.incremento_paq = 20
+            self.repartos_para_eliminar_fallo = 5
+
+        elif nivel == 4:  # Crazy
+            self.cintas_activas = 6  # 0–5
+            for i, cinta in enumerate(self.cintas):
+                if i < self.cintas_activas:
+                    if i == 0:
+                        cinta.velocidad = 1
+                    else:
+                        cinta.velocidad = pyxel.rndi(1, 2)
+            self.incremento_paq = 20
+            self.repartos_para_eliminar_fallo = None  # No elimina fallos
+
+    def iniciar_juego(self):
+        # Estado
+        self.estado = "juego"
+
+        # Aplicar parámetros del nivel
+        if self.nivel_seleccionado is not None:
+            self.seleccionar_nivel(self.nivel_seleccionado)
+
+        # Vaciar paquetes previos
+        self.paquetes = []
+
+        # Crear primer paquete
+        p = Paquete(1)
+        self.inicializar_paquete_en_cinta0(p)
+        self.paquetes.append(p)
+
+        # Reiniciar contadores
+        self.contador_spawn = 0
+        self.siguiente_id_paquete = 2
+
+        # Reset marcador (si quieres empezar de cero cada partida)
+        # self.marcador.reiniciar()
+
+    # -------------------------------------------------
+    #   PAQUETES
+    # -------------------------------------------------
     def inicializar_paquete_en_cinta0(self, paquete: Paquete):
         cinta0 = self.cintas[0]
         paquete.cinta_actual = 0
@@ -117,45 +175,48 @@ class Juego:
         cinta0.agregar_paquete(paquete)
 
     def crear_paquete(self):
-        nuevo = Paquete(len(self.paquetes)+1)
+        nuevo = Paquete(len(self.paquetes) + 1)
         self.inicializar_paquete_en_cinta0(nuevo)
         self.paquetes.append(nuevo)
 
+    # -------------------------------------------------
+    #   UPDATE GENERAL
+    # -------------------------------------------------
     def update(self):
-        #Niveles
-        if self.en_menu:
-            if pyxel.btnp(pyxel.KEY_1):
-                self.seleccionar_nivel(1)
-            if pyxel.btnp(pyxel.KEY_2):
-                self.seleccionar_nivel(2)
-            if pyxel.btnp(pyxel.KEY_3):
-                self.seleccionar_nivel(3)
+        # 1) Si estamos en el menú, solo procesamos menú
+        if self.estado == "menu":
+            self.update_menu()
             return
-                
-        
+
+        # 2) Si el jefe está activo, solo contamos su tiempo y congelamos el juego
+        if self.jefe_activo:
+            self.jefe_timer -= 1
+            if self.jefe_timer <= 0:
+                self.jefe_activo = False
+                self.fallos_para_jefe += 3  # Cada vez cuesta más que salga
+            return
+
+        # 3) Lógica normal del juego
+
         # Movimiento Mario
         if pyxel.btnp(pyxel.KEY_W):
             if self.mario_piso < len(self.pisos_mario) - 1:
                 self.mario_piso += 1
-
         if pyxel.btnp(pyxel.KEY_S):
             if self.mario_piso > 0:
                 self.mario_piso -= 1
-
         self.mario_y = self.pisos_mario[self.mario_piso]
 
         # Movimiento Luigi
         if pyxel.btnp(pyxel.KEY_UP):
             if self.luigi_piso < len(self.pisos_luigi) - 1:
                 self.luigi_piso += 1
-
         if pyxel.btnp(pyxel.KEY_DOWN):
             if self.luigi_piso > 0:
                 self.luigi_piso -= 1
-
         self.luigi_y = self.pisos_luigi[self.luigi_piso]
 
-        #Spawn
+        # Spawn periódico de paquetes
         self.contador_spawn += 1
         if self.contador_spawn >= self.tiempo_spawn:
             self.contador_spawn = 0
@@ -168,57 +229,71 @@ class Juego:
         # Ver si alguno ha llegado al final de su cinta
         self.verificar_paquetes_fin_cinta()
 
-        self.mario_y = self.pisos_mario[self.mario_piso]
-        self.luigi_y = self.pisos_luigi[self.luigi_piso]
-
-        # Mover cintas
-        for cinta in self.cintas:
-            cinta.actualizar_movimiento()
-
-        # Ver si hay que subir o tirar paquetes
-        self.verificar_paquetes_fin_cinta()
-
-        # --- FÍSICA DE CAÍDA ---
+        # Física de caída
         for paquete in self.paquetes:
             if paquete.estado == "perdido":
                 paquete.posicion_paquete_y += 1  # Velocidad de caída
-
                 if paquete.posicion_paquete_y > 260:
                     paquete.estado = "fuera"
-                    
-        #Jefe
-        if not self.jefe_activo and self.marcador.fallos() >= self.fallos_para_regaño:
+
+        # 4) Comprobar si debe aparecer el jefe
+        # (esto se basa en tu Marcador; asumo que tienes marcador.fallos())
+        if (not self.jefe_activo) and (self.marcador.fallos() >= self.fallos_para_jefe):
             self.jefe_activo = True
             self.jefe_timer = self.jefe_duracion
-            
-        if self.jefe_activo:
-            self.jefe_timer -= 1
-    
-            # El jefe aparece y NO se mueve nada
-            if self.jefe_timer <= 0:
-                self.jefe_activo = False
-                # Resetea el contador de fallos del jefe (NO afecta al marcador)
-                self.fallos_para_regaño += 3   # Cada vez cuesta más que salga el jefe
-            return   # IMPORTANTE: frena toda la lógica del juego mientras el jefe está activo
 
+    # -------------------------------------------------
+    #   UPDATE MENÚ
+    # -------------------------------------------------
+    def update_menu(self):
+        if pyxel.btnp(pyxel.KEY_1):
+            self.nivel_seleccionado = 1
+            self.iniciar_juego()
+        elif pyxel.btnp(pyxel.KEY_2):
+            self.nivel_seleccionado = 2
+            self.iniciar_juego()
+        elif pyxel.btnp(pyxel.KEY_3):
+            self.nivel_seleccionado = 3
+            self.iniciar_juego()
+        elif pyxel.btnp(pyxel.KEY_4):
+            self.nivel_seleccionado = 4
+            self.iniciar_juego()
+
+    # -------------------------------------------------
+    #   DRAW GENERAL
+    # -------------------------------------------------
     def draw(self):
-        
-        if self.en_menu:
+        if self.estado == "menu":
+            self.draw_menu()
+        else:
+            self.draw_juego()
+
+    def draw_game_resultado(self):
+
             pyxel.cls(0)
-            pyxel.text(150, 100, "SELECCIONA NIVEL", 7)
-            pyxel.text(150, 120, "1 - FACIL", 11)
-            pyxel.text(150, 135, "2 - NORMAL", 10)
-            pyxel.text(150, 150, "3 - DIFICIL", 8)
-            return
-        
+            pyxel.text(180, 60, "GAME OVER!", 7)
+            pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
+
+            pyxel.cls(0)
+            pyxel.text(180, 60, "HAS GANADO!", 7)
+            pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
+
+    def draw_menu(self):
+        pyxel.cls(0)
+        pyxel.text(220, 60, "PROYECTO MARIO", 7)
+        pyxel.text(220, 100, "Pulsa 1 - Nivel FACIL", 11)
+        pyxel.text(220, 115, "Pulsa 2 - Nivel MEDIO", 9)
+        pyxel.text(220, 130, "Pulsa 3 - Nivel EXTREMO", 8)
+        pyxel.text(220, 145, "Pulsa 4 - Nivel CRAZY", pyxel.frame_count % 16)
+
+    def draw_juego(self):
         pyxel.cls(6)
 
         pyxel.bltm(0, 0, 0, 512, 0, 512, 256)
 
-        #Jefe
+        # Jefe (fondo tranquilo)
         pyxel.blt(442, 168, 2, 0, 0, 16, 32, 0)
         pyxel.blt(380, 200, 1, 0, 192, 88, 8, 0)
-
 
         # Camion
         pyxel.blt(25, 142, 1, 0, 120, 88, 8, 0)
@@ -228,7 +303,7 @@ class Juego:
         # Puerta
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
 
-        # Paquete
+        # Paquetes
         for paquete in self.paquetes:
             paquete.draw()
 
@@ -262,7 +337,7 @@ class Juego:
             pyxel.blt(x2, y, 1, u, v, w, h, 0)
             y -= 20
 
-            # Escaleras
+        # Escaleras
         y1, y2 = 245, 260
         for i in range(4):
             if i % 2 == 0:
@@ -300,7 +375,6 @@ class Juego:
             pyxel.blt(x1, y1, 1, u, v, w, h, 0)
             pyxel.blt(x2, y2, 1, u, v, w, h, 0)
 
-
         # Columna central
         for y in [192, 128, 64, 0]:
             pyxel.blt(240, y, 0, 32, 184, 16, 64, 0)
@@ -310,13 +384,16 @@ class Juego:
         # Luigi
         pyxel.blt(self.luigi_x, self.luigi_y, 0, 16, 16, 16, 16, 0)
 
-        #Marcador
+        # Marcador
         self.marcador.dibujar()
-        
-        #Jefe
-        if self.jefe_activo:
-            pyxel.blt(442, 168, 2, 0, 32, 16, 32, 0)  # sprite enfadado
 
+        # Jefe enfadado encima si está activo
+        if self.jefe_activo:
+            pyxel.blt(425, 180, 0, 16, 32, 16, 16, 0)
+
+    # -------------------------------------------------
+    #   LÓGICA PAQUETES
+    # -------------------------------------------------
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
             if paquete.cinta_actual == 0 and paquete.estado == "fin_spawn":
@@ -334,11 +411,10 @@ class Juego:
 
             if paquete.cinta_actual % 2 == 0:
                 if self.mario_piso == paquete.piso_paquete:
-                        paquete_recogido = True
-
+                    paquete_recogido = True
             else:
                 if self.luigi_piso == paquete.piso_paquete + 1:
-                        paquete_recogido = True
+                    paquete_recogido = True
 
             if paquete_recogido:
                 self.subir_paquete(paquete)
@@ -346,7 +422,6 @@ class Juego:
                 self.perder_paquete(paquete)
 
     def subir_paquete(self, paquete):
-
         # 1. Calcular siguiente cinta
         siguiente_cinta = paquete.cinta_actual + 1
 
@@ -387,12 +462,13 @@ class Juego:
         self.marcador.sumar_fallo()
 
     def entregar_a_camion(self, paquete):
-        # Eliminar de su cinta actual
         cinta_actual = self.cintas[paquete.cinta_actual]
         if paquete in cinta_actual.paquetes:
             cinta_actual.quitar_paquete(paquete)
 
         paquete.estado = "entregado"
-        self.puntos += 10
+        # Si quieres también sumar puntos extra aquí,
+        # puedes usar self.marcador.sumar_punto() o similar
+
 
 
