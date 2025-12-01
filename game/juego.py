@@ -23,6 +23,7 @@ class Juego:
         self.pisos_luigi = [224, 199, 158, 117, 76]
 
         # Cintas
+        self.nivel = 1
         self.crear_cintas()
 
         # Paquetes
@@ -59,41 +60,145 @@ class Juego:
     # -------------------------------------------------
     #   CONFIGURACIÓN DE CINTAS Y NIVELES
     # -------------------------------------------------
+
     def crear_cintas(self):
-        self.cintas = []
-        y = 225
-        for i in range(9):
-            if i == 0:
-                x_inicio = 512
-                x_fin = 179
-                direccion = -1
-            elif i % 2 == 0:
-                # Cintas pares: derecha → izquierda
-                x_inicio = 315
-                x_fin = 179
-                direccion = -1
-            else:
-                # Cintas impares: izquierda → derecha
-                x_inicio = 171
-                x_fin = 320
-                direccion = 1
+        nivel = self.nivel
+        if nivel == 1:
+            self.cintas = []
+            y = 225
+            for i in range(5):
+                if i == 0:
+                    x_inicio = 512
+                    x_fin = 179
+                    direccion = -1
+                elif i % 2 == 0:
+                    # Cintas pares: derecha → izquierda
+                    x_inicio = 315
+                    x_fin = 179
+                    direccion = -1
+                else:
+                    # Cintas impares: izquierda → derecha
+                    x_inicio = 171
+                    x_fin = 320
+                    direccion = 1
 
-            # piso lógico: dos cintas por piso (0,0,1,1,2,2,...)
-            piso = i // 2
+                # piso lógico: dos cintas por piso (0,0,1,1,2,2,...)
+                piso = i // 2
 
-            cinta = Cinta(
-                id_cinta=i,
-                x_inicio=x_inicio,
-                x_fin=x_fin,
-                y=y,
-                direccion=direccion,
-                piso=piso,
-                velocidad=1
-            )
-            self.cintas.append(cinta)
-            y -= 20
+                cinta = Cinta(
+                    id_cinta = i,
+                    x_inicio = x_inicio,
+                    x_fin = x_fin,
+                    y = y,
+                    direccion = direccion,
+                    piso = piso,
+                    velocidad = 1
+                )
+                self.cintas.append(cinta)
+                y -= 20
 
+        elif nivel == 2:
+            self.cintas = []
+            y = 225
+            for i in range(7):
+                if i == 0:
+                    x_inicio = 512
+                    x_fin = 179
+                    direccion = -1
+                elif i % 2 == 0:
+                    # Cintas pares: derecha → izquierda
+                    x_inicio = 315
+                    x_fin = 179
+                    direccion = -1
+                else:
+                    # Cintas impares: izquierda → derecha
+                    x_inicio = 171
+                    x_fin = 320
+                    direccion = 1
+
+                # piso lógico: dos cintas por piso (0,0,1,1,2,2,...)
+                piso = i // 2
+
+                cinta = Cinta(
+                    id_cinta = i,
+                    x_inicio = x_inicio,
+                    x_fin = x_fin,
+                    y = y,
+                    direccion = direccion,
+                    piso = piso,
+                    velocidad = 1
+                )
+                self.cintas.append(cinta)
+                y -= 20
+        elif nivel == 3:
+            self.cintas = []
+            y = 225
+            for i in range(9):
+                if i == 0:
+                    x_inicio = 512
+                    x_fin = 179
+                    direccion = -1
+                elif i % 2 == 0:
+                    # Cintas pares: derecha → izquierda
+                    x_inicio = 315
+                    x_fin = 179
+                    direccion = -1
+                else:
+                    # Cintas impares: izquierda → derecha
+                    x_inicio = 171
+                    x_fin = 320
+                    direccion = 1
+
+                # piso lógico: dos cintas por piso (0,0,1,1,2,2,...)
+                piso = i // 2
+
+                cinta = Cinta(
+                    id_cinta = i,
+                    x_inicio = x_inicio,
+                    x_fin = x_fin,
+                    y = y,
+                    direccion = direccion,
+                    piso = piso,
+                    velocidad = 1
+                )
+                self.cintas.append(cinta)
+                y -= 20
+
+        elif nivel == 4:
+            self.cintas = []
+            y = 225
+            for i in range(5):
+                if i == 0:
+                    x_inicio = 512
+                    x_fin = 179
+                    direccion = -1
+                elif i % 2 == 0:
+                    # Cintas pares: derecha → izquierda
+                    x_inicio = 315
+                    x_fin = 179
+                    direccion = -1
+                else:
+                    # Cintas impares: izquierda → derecha
+                    x_inicio = 171
+                    x_fin = 320
+                    direccion = 1
+
+                # piso lógico: dos cintas por piso (0,0,1,1,2,2,...)
+                piso = i // 2
+
+                cinta = Cinta(
+                    id_cinta = i,
+                    x_inicio = x_inicio,
+                    x_fin = x_fin,
+                    y = y,
+                    direccion = direccion,
+                    piso = piso,
+                    velocidad = 1
+                )
+                self.cintas.append(cinta)
+                y -= 20
     def seleccionar_nivel(self, nivel):
+        self.nivel = nivel
         if nivel == 1:  # Fácil
             self.cintas_activas = 6  # 0–5
             for i, cinta in enumerate(self.cintas):
@@ -193,7 +298,7 @@ class Juego:
             self.jefe_timer -= 1
             if self.jefe_timer <= 0:
                 self.jefe_activo = False
-                self.fallos_para_jefe += 3  # Cada vez cuesta más que salga
+                self.fallos_para_jefe += 1  # Cada vez cuesta más que salga
             return
 
         # 3) Lógica normal del juego
@@ -296,9 +401,9 @@ class Juego:
         pyxel.blt(380, 200, 1, 0, 192, 88, 8, 0)
 
         # Camion
-        pyxel.blt(25, 142, 1, 0, 120, 88, 8, 0)
-        pyxel.blt(65, 110, 0, 0, 64, 48, 32, 0)
-        pyxel.blt(25, 80, 1, 0, 0, 16, 64, 0)
+        pyxel.blt(25, 180, 1, 0, 120, 88, 8, 0)
+        pyxel.blt(65, 150, 0, 0, 64, 48, 32, 0)
+        pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         # Puerta
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
@@ -325,55 +430,204 @@ class Juego:
         pyxel.blt(0, 240, 2, 16, 48, 32, 16, 6)
 
         # Cintas (solo dibujo, sin lógica)
-        y = 228
-        for i in range(9):
-            if i % 2 == 0:
-                x1, x2 = 179, 253
-                u, v, w, h = 0, 144, 72, 16
-            else:
-                x1, x2 = 171, 253
-                u, v, w, h = 0, 168, 80, 16
-            pyxel.blt(x1, y, 1, u, v, w, h, 0)
-            pyxel.blt(x2, y, 1, u, v, w, h, 0)
-            y -= 20
+        nivel = self.nivel
+        if nivel == 1:
+            y = 228
+            for i in range(5):
+                if i % 2 == 0:
+                    x1, x2 = 179, 253
+                    u, v, w, h = 0, 144, 72, 16
+                else:
+                    x1, x2 = 171, 253
+                    u, v, w, h = 0, 168, 80, 16
+                pyxel.blt(x1, y, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y, 1, u, v, w, h, 0)
+                y -= 20
+        elif nivel == 2:
+            y = 228
+            for i in range(7):
+                if i % 2 == 0:
+                    x1, x2 = 179, 253
+                    u, v, w, h = 0, 144, 72, 16
+                else:
+                    x1, x2 = 171, 253
+                    u, v, w, h = 0, 168, 80, 16
+                pyxel.blt(x1, y, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y, 1, u, v, w, h, 0)
+                y -= 20
+        elif nivel == 3:
+            y = 228
+            for i in range(9):
+                if i % 2 == 0:
+                    x1, x2 = 179, 253
+                    u, v, w, h = 0, 144, 72, 16
+                else:
+                    x1, x2 = 171, 253
+                    u, v, w, h = 0, 168, 80, 16
+                pyxel.blt(x1, y, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y, 1, u, v, w, h, 0)
+                y -= 20
+        elif nivel == 4:
+            y = 228
+            for i in range(5):
+                if i % 2 == 0:
+                    x1, x2 = 179, 253
+                    u, v, w, h = 0, 144, 72, 16
+                else:
+                    x1, x2 = 171, 253
+                    u, v, w, h = 0, 168, 80, 16
+                pyxel.blt(x1, y, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y, 1, u, v, w, h, 0)
+                y -= 20
 
         # Escaleras
-        y1, y2 = 245, 260
-        for i in range(4):
-            if i % 2 == 0:
-                x1, x2 = 145, 340
-                u, v, w, h = 0, 104, 16, 16
-                y1 -= 41
-                y2 -= 41
-            else:
-                x1, x2 = 145, 340
-                u, v, w, h = 0, 104, 16, 16
-                y1 -= 41
-                y2 -= 41
-            pyxel.blt(x1, y1, 0, u, v, w, h, 0)
-            pyxel.blt(x2, y2, 0, u, v, w, h, 0)
+        if nivel == 1:
+            y1, y2 = 245, 260
+            for i in range(2):
+                if i % 2 == 0:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                pyxel.blt(x1, y1, 0, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 0, u, v, w, h, 0)
+        elif nivel == 2:
+            y1, y2 = 245, 260
+            for i in range(3):
+                if i % 2 == 0:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                pyxel.blt(x1, y1, 0, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 0, u, v, w, h, 0)
+        elif nivel == 3:
+            y1, y2 = 245, 260
+            for i in range(4):
+                if i % 2 == 0:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                pyxel.blt(x1, y1, 0, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 0, u, v, w, h, 0)
+        elif nivel == 4:
+            y1, y2 = 245, 260
+            for i in range(2):
+                if i % 2 == 0:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    x1, x2 = 145, 340
+                    u, v, w, h = 0, 104, 16, 16
+                    y1 -= 41
+                    y2 -= 41
+                pyxel.blt(x1, y1, 0, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 0, u, v, w, h, 0)
 
         # Plataformas
-        y1, y2 = 280, 280
-        for i in range(5):
-            if i % 2 == 0:
-                x1, x2 = 130, 340
-                u, v, w, h = 0, 136, 32, 8
-                y1 -= 41
-                y2 -= 41
-            else:
-                if i == 1:
-                    x1, x2 = 130, 340
-                    u, v, w, h = 0, 136, 32, 8
-                    y1 -= 41
-                    y2 -= 25
-                else:
+        if nivel == 1:
+            y1, y2 = 280, 280
+            for i in range(3):
+                if i % 2 == 0:
                     x1, x2 = 130, 340
                     u, v, w, h = 0, 136, 32, 8
                     y1 -= 41
                     y2 -= 41
-            pyxel.blt(x1, y1, 1, u, v, w, h, 0)
-            pyxel.blt(x2, y2, 1, u, v, w, h, 0)
+                else:
+                    if i == 1:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 25
+                    else:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 41
+                pyxel.blt(x1, y1, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 1, u, v, w, h, 0)
+        elif nivel == 2:
+            y1, y2 = 280, 280
+            for i in range(4):
+                if i % 2 == 0:
+                    x1, x2 = 130, 340
+                    u, v, w, h = 0, 136, 32, 8
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    if i == 1:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 25
+                    else:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 41
+                pyxel.blt(x1, y1, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 1, u, v, w, h, 0)
+        elif nivel == 3:
+            y1, y2 = 280, 280
+            for i in range(5):
+                if i % 2 == 0:
+                    x1, x2 = 130, 340
+                    u, v, w, h = 0, 136, 32, 8
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    if i == 1:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 25
+                    else:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 41
+                pyxel.blt(x1, y1, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 1, u, v, w, h, 0)
+        elif nivel == 4:
+            y1, y2 = 280, 280
+            for i in range(3):
+                if i % 2 == 0:
+                    x1, x2 = 130, 340
+                    u, v, w, h = 0, 136, 32, 8
+                    y1 -= 41
+                    y2 -= 41
+                else:
+                    if i == 1:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 25
+                    else:
+                        x1, x2 = 130, 340
+                        u, v, w, h = 0, 136, 32, 8
+                        y1 -= 41
+                        y2 -= 41
+                pyxel.blt(x1, y1, 1, u, v, w, h, 0)
+                pyxel.blt(x2, y2, 1, u, v, w, h, 0)
+
 
         # Columna central
         for y in [192, 128, 64, 0]:
@@ -389,7 +643,14 @@ class Juego:
 
         # Jefe enfadado encima si está activo
         if self.jefe_activo:
-            pyxel.blt(425, 180, 0, 16, 32, 16, 16, 0)
+            for i in range(100):
+                if i == 0:
+                    pyxel.blt(425, 185, 0, 16, 32, 16, 16, 0)
+                    pyxel.blt(20, 235, 0, 0, 32, 16, 16, 0)
+                elif i % 2 == 0:
+                    pyxel.blt(20, 235, 0, 0, 32, 16, 16, 0)
+                else:
+                    pyxel.blt(425, 185, 0, 16, 32, 16, 16, 0)
 
     # -------------------------------------------------
     #   LÓGICA PAQUETES
