@@ -37,13 +37,20 @@ class Marcador:
         # Dibujar fallos (3 cuadrados)
         x0 = 10
         y0 = 5
-        tam = 8
-        sep = 10
+        tam = 15
+        sep = 20
+        u = 0
+        v = 128
+        w = 16
+        h = 16
 
         for i in range(self.__fallos_max):
             x = x0 + i * sep
-            pyxel.rectb(x, y0, tam, tam, 8)
-            if i < self.__fallos:
-                pyxel.rect(x, y0, tam, tam, 2)  # Fallo
+            pyxel.rect(x, y0, tam, tam, 11)
+            if i + 1 > self.__fallos:
+                pyxel.rect(x, y0, tam, tam, 11)  # Fallo
             else:
-                pyxel.rect(x, y0, tam, tam, 11) # Vacío
+                pyxel.blt(x, y0, 0, u, v, w, h, 0) # Vacío
+
+        if self.__fallos >= self.__fallos_max:
+            pyxel.blt(10, 5, 0, 56, 224, 151, 16, 0)
