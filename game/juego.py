@@ -270,6 +270,10 @@ class Juego:
 
         #Marcador
         self.marcador.dibujar()
+        
+        #Jefe
+        if self.jefe_activo:
+            pyxel.blt(442, 168, 2, 0, 32, 16, 32, 0)  # sprite enfadado
 
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
