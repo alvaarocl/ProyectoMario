@@ -152,6 +152,21 @@ class Juego:
 
                 if paquete.posicion_paquete_y > 260:
                     paquete.estado = "fuera"
+                    
+        #Jefe
+        if not self.jefe_activo and self.marcador.fallos() >= self.fallos_para_regaño:
+            self.jefe_activo = True
+            self.jefe_timer = self.jefe_duracion
+            
+        if self.jefe_activo:
+            self.jefe_timer -= 1
+    
+            # El jefe aparece y NO se mueve nada
+            if self.jefe_timer <= 0:
+                self.jefe_activo = False
+                # Resetea el contador de fallos del jefe (NO afecta al marcador)
+                self.fallos_para_regaño += 3   # Cada vez cuesta más que salga el jefe
+            return   # IMPORTANTE: frena toda la lógica del juego mientras el jefe está activo
 
     def draw(self):
         pyxel.cls(6)
