@@ -46,6 +46,9 @@ class Cinta:
     @property
     def paquetes(self):
         return self.__paquetes
+    @velocidad.setter
+    def velocidad(self, v):
+        self.__velocidad = v
 
     def agregar_paquete(self, paquete: Paquete):
         if isinstance(paquete, Paquete):
