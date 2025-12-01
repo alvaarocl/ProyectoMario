@@ -44,6 +44,12 @@ class Juego:
 
         #Marcador
         self.marcador = Marcador()
+        
+        #Jefe
+        self.jefe_activo = False
+        self.jefe_timer = 0
+        self.fallos_para_regaño = 3    # Cada cuántos fallos aparece
+        self.jefe_duracion = 60        # Cuánto tiempo se queda (60 frames = 1 segundo)
 
     def crear_cintas(self):
         self.cintas = []
