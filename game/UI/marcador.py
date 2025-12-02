@@ -7,10 +7,9 @@ import pyxel
 
 class Marcador:
     def __init__(self, puntos: int = 0, fallos: int = 0, fallos_max: int = 3):
-        self.__puntos = puntos
-
-        self.__fallos = fallos
-        self.__fallos_max = fallos_max
+        self.__puntos = 0
+        self.__fallos = 0
+        self.__fallos_max = 3
 
     def sumar_punto(self):
         self.__puntos += 1
@@ -32,8 +31,7 @@ class Marcador:
         return self.__fallos
 
     def game_over(self):
-        self.__fallos > self.__fallos_max
-        return
+       return self.__fallos >= self.__fallos_max
 
     def dibujar(self):
         # Dibujar puntos (arriba a la derecha)
