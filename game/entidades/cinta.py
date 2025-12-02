@@ -82,6 +82,7 @@ class Cinta:
                     paquete.estado = "fin_cinta"
 
 
+
     def __str__(self):
         cantidad = len(self.__paquetes)
         return f"Cinta {self.__id_cinta}: piso={self.__piso}, vel={self.__velocidad}, paquetes={cantidad}"
