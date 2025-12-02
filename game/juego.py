@@ -364,6 +364,25 @@ class Juego:
             self.contador_spawn = 0
             self.crear_paquete()
 
+        # ------------------------
+        #  LÓGICA DEL CAMIÓN (Modificada)
+        # ------------------------
+        if self.camion_descanso:
+            self.camion_timer += 1
+             # FASE 1: Humo (Frames 0 a 60, por ejemplo 2 segundos)
+            if self.camion_timer < 60:
+                self.camion_humo = True
+            else:
+                self.camion_humo = False  # Se va el humo
+                # FASE 2: El camión se ha ido (invisible) y vuelve al final
+            if self.camion_timer >= self.descanso_duracion:
+                self.camion_descanso = False
+                self.camion_timer = 0
+                self.carga_camion = 0  # ¡Vuelve vacío!
+                return
+
+            return  # Pausa lógica mientras descansa (opcional)
+
         # Mover paquetes en cada cinta
         for cinta in self.cintas:
             cinta.actualizar_movimiento()
@@ -451,24 +470,46 @@ class Juego:
         pyxel.blt(442, 168, 2, 0, 0, 16, 32, 0)
         pyxel.blt(380, 200, 1, 0, 192, 88, 8, 0)
 
-        # Camion
-        pyxel.blt(25, 180, 1, 0, 120, 88, 8, 0)
+        # ------------------------
+        #  DIBUJO DEL CAMIÓN
+        # ------------------------
 
-        # Cada sprite del camión ocupa 48 px de ancho en la hoja
-        camion_sprite_x = 48 * self.carga_camion
-        camion_sprite_y = 64
+        if self.camion_descanso:
+            # === CASO 1: EL CAMIÓN SE HA IDO ===
+            # No dibujamos NADA del camión aquí.
 
-        # Dibujar camion en pantalla
-        if camion_sprite_x <= 192:
-            pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 8)
-        else:
-            camion_sprite_x = 48 * self.carga_camion - 240
-            camion_sprite_y = 56
-            pyxel.blt(65, 142, 1, camion_sprite_x, camion_sprite_y, 48, 40, 8)
-            if camion_sprite_x == 144:
-                pyxel.blt(65, 142, 1, camion_sprite_x, camion_sprite_y, 48, 40, 8)
+            # Solo dibujamos el humo si toca
+            if self.camion_humo:
+                frame_humo = (pyxel.frame_count // 5) % 3
+                # Ajusta estas coordenadas para que el humo salga donde estaba el camión
                 pyxel.blt(110, 165, 1, 240, 80, 16, 16, 0)
+
+        else:
+            # === CASO 2: EL CAMIÓN ESTÁ AQUÍ ===
+
+            # 1. Dibujamos la base/ruedas (Esta línea la tenías fuera antes, ¡MÉTELA AQUÍ!)
+            pyxel.blt(65, 150, 0, 0, 64, 48, 32, 8)
+
+            # 2. Calculamos sprite según la carga
+            camion_sprite_x = 48 * self.carga_camion
+            camion_sprite_y = 64
+
+            # 3. Dibujamos el cuerpo del camión
+            if camion_sprite_x <= 192:
+                pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 8)
+            else:
+                # Caso carga máxima / sprite especial
+                camion_sprite_x = 48 * self.carga_camion - 240
+                camion_sprite_y = 56
+                pyxel.blt(65, 142, 1, camion_sprite_x, camion_sprite_y, 48, 40, 8)
+
+                # Si es el sprite especial que necesita el extra
+                if camion_sprite_x == 144:
+                    pyxel.blt(110, 165, 1, 240, 80, 16, 16, 0)
+
+            # 4. Cualquier otro detalle del camión (puerta, frontal...)
         pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
+        pyxel.blt(25, 180, 1, 0, 120, 88, 8, 0)
 
         # Puerta
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
@@ -755,6 +796,11 @@ class Juego:
 
             self.carga_camion = min(self.carga_camion + 1, self.carga_max)
 
+            if self.carga_camion >= self.carga_max and not self.camion_descanso:
+                self.camion_descanso = True
+                self.camion_timer = 0
+                self.camion_humo = True
+
             self.marcador.sumar_punto_camion()
             return
         # 3. Obtener cinta actual y siguiente
@@ -780,7 +826,7 @@ class Juego:
         # 8. Sumar punto
         self.marcador.sumar_punto()
 
-        if self.marcador.puntos() >= 1:
+        if self.marcador.puntos() >= 300:
             self.estado = "gamewin"
             return
     def perder_paquete(self, paquete):
