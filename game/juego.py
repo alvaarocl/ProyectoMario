@@ -441,7 +441,7 @@ class Juego:
 
         # Dibujar camion en pantalla
         # (25, 120) es la ubicación donde lo estabas dibujando
-        pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 9) #camion
+        pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 8) #camion
         pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         # Puerta
@@ -682,14 +682,10 @@ class Juego:
 
         # Jefe enfadado encima si está activo
         if self.jefe_activo:
-            for i in range(100):
-                if i == 0:
-                    pyxel.blt(425, 185, 0, 16, 32, 16, 16, 0)
-                    pyxel.blt(20, 235, 0, 0, 32, 16, 16, 0)
-                elif i % 2 == 0:
-                    pyxel.blt(20, 235, 0, 0, 32, 16, 16, 0)
-                else:
-                    pyxel.blt(425, 185, 0, 16, 32, 16, 16, 0)
+            if self.jefe_lado == "derecha":
+                pyxel.blt(425, 185, 0, 16, 32, 16, 16, 0)  # jefe lado izquierdo
+            else:
+                pyxel.blt(20, 235, 0, 0, 32, 16, 16, 0)  # jefe lado derecho
 
     # -------------------------------------------------
     #   LÓGICA PAQUETES
@@ -760,6 +756,13 @@ class Juego:
         self.marcador.sumar_punto()
 
     def perder_paquete(self, paquete):
+
+        # Determinar desde qué lado debe salir el jefe
+        if paquete.cinta_actual % 2 != 0 or paquete.estado == "fin_spawn":
+            self.jefe_lado = "derecha"
+        else:
+            self.jefe_lado = "izquierda"
+
         cinta_actual = self.cintas[paquete.cinta_actual]
         if paquete in cinta_actual.paquetes:
             cinta_actual.quitar_paquete(paquete)
