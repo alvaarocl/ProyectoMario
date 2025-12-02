@@ -30,7 +30,7 @@ class Juego:
         self.paquetes = []     # Lista global de todos los paquetes
 
         # Timer spawn paquetes
-        self.tiempo_spawn = 390
+        self.tiempo_spawn = 270
         self.contador_spawn = 0
         self.siguiente_id_paquete = 2
 
@@ -60,6 +60,11 @@ class Juego:
         #Camion
         self.carga_camion = 0
         self.carga_max = 8
+
+        self.camion_timer = 0
+        self.camion_descanso = False
+        self.carga_para_descanso = self.carga_max
+        self.descanso_duracion = 120
 
     # -------------------------------------------------
     #   CONFIGURACIÓN DE CINTAS Y NIVELES
@@ -207,7 +212,7 @@ class Juego:
             self.cintas_activas = 6  # 0–5
             for i, cinta in enumerate(self.cintas):
                 if i < self.cintas_activas:
-                    cinta.velocidad = 3
+                    cinta.velocidad = 4
             self.incremento_paq = 50
             self.repartos_para_eliminar_fallo = 3
 
@@ -374,8 +379,7 @@ class Juego:
                     paquete.estado = "fuera"
 
         # 4) Comprobar si debe aparecer el jefe
-        # (esto se basa en tu Marcador; asumo que tienes marcador.fallos())
-        if (not self.jefe_activo) and (self.marcador.fallos() >= self.fallos_para_jefe):
+        if not self.jefe_activo and self.marcador.fallos() >= self.fallos_para_jefe:
             self.jefe_activo = True
             self.jefe_timer = self.jefe_duracion
 
@@ -405,15 +409,19 @@ class Juego:
         else:
             self.draw_juego()
 
-    def draw_game_resultado(self):
+    def draw_gameover(self):
+        pyxel.cls(0)
+        pyxel.text(180, 60, "GAME OVER!", 7)
+        pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
+        if pyxel.btnp(pyxel.KEY_ENTER):
+            self.__init__()
 
-            pyxel.cls(0)
-            pyxel.text(180, 60, "GAME OVER!", 7)
-            pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
-
-            pyxel.cls(0)
-            pyxel.text(180, 60, "HAS GANADO!", 7)
-            pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
+    def draw_gamewin(self):
+        pyxel.cls(0)
+        pyxel.text(180, 60, "HAS GANADO!", 7)
+        pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
+        if pyxel.btnp(pyxel.KEY_ENTER):
+            self.__init__()
 
     def draw_menu(self):
         pyxel.cls(0)
@@ -440,8 +448,12 @@ class Juego:
         camion_sprite_y = 64
 
         # Dibujar camion en pantalla
-        # (25, 120) es la ubicación donde lo estabas dibujando
-        pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 8) #camion
+        if camion_sprite_x <= 192:
+            pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 8)
+        else:
+            camion_sprite_x = 48 * self.carga_camion - 240
+            camion_sprite_y = 56
+            pyxel.blt(65, 142, 1, camion_sprite_x, camion_sprite_y, 48, 40, 8)
         pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         # Puerta
@@ -765,5 +777,6 @@ class Juego:
 
         paquete.estado = "perdido"
         self.marcador.sumar_fallo()
+
 
 

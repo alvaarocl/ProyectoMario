@@ -36,7 +36,8 @@ class Marcador:
 
     def dibujar(self):
         # Dibujar puntos (arriba a la derecha)
-        pyxel.text(475, 5, f"{self.__puntos}", 7)
+        pyxel.rect(467, 7, 20, 15, 0)
+        pyxel.text(475, 12, f"{self.__puntos}", 7)
 
         # Dibujar fallos (3 cuadrados)
         x0 = 10
