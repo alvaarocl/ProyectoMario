@@ -406,8 +406,19 @@ class Juego:
     def draw(self):
         if self.estado == "menu":
             self.draw_menu()
-        else:
+            return
+
+        if self.estado == "juego":
             self.draw_juego()
+            return
+
+        if self.estado == "gameover":
+            self.draw_gameover()
+            return
+
+        if self.estado == "gamewin":
+            self.draw_gamewin()
+            return
 
     def draw_gameover(self):
         pyxel.cls(0)
@@ -418,7 +429,7 @@ class Juego:
 
     def draw_gamewin(self):
         pyxel.cls(0)
-        pyxel.text(180, 60, "HAS GANADO!", 7)
+        pyxel.text(180, 60, "HAS GANADO!", pyxel.framecount % 16)
         pyxel.text(160, 100, "Pulsa ENTER para reiniciar", 7)
         if pyxel.btnp(pyxel.KEY_ENTER):
             self.__init__()
@@ -766,6 +777,9 @@ class Juego:
         # 8. Sumar punto
         self.marcador.sumar_punto()
 
+        if self.marcador.puntos() >= 300:
+            self.estado_juego = "gamewin"
+            return
     def perder_paquete(self, paquete):
         if paquete.cinta_actual % 2 != 0 or paquete.estado == "fin_spawn":
             self.jefe_lado = "derecha"
@@ -777,6 +791,10 @@ class Juego:
 
         paquete.estado = "perdido"
         self.marcador.sumar_fallo()
+
+        if self.marcador.game_over():
+            self.estado_juego = "gameover"
+            return
 
 
 

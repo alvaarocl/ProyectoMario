@@ -32,7 +32,8 @@ class Marcador:
         return self.__fallos
 
     def game_over(self):
-        return self.__fallos >= self.__fallos_max
+        self.__fallos > self.__fallos_max
+        return
 
     def dibujar(self):
         # Dibujar puntos (arriba a la derecha)
