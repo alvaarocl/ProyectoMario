@@ -465,6 +465,9 @@ class Juego:
             camion_sprite_x = 48 * self.carga_camion - 240
             camion_sprite_y = 56
             pyxel.blt(65, 142, 1, camion_sprite_x, camion_sprite_y, 48, 40, 8)
+            if camion_sprite_x == 144:
+                pyxel.blt(65, 142, 1, camion_sprite_x, camion_sprite_y, 48, 40, 8)
+                pyxel.blt(110, 165, 1, 240, 80, 16, 16, 0)
         pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         # Puerta
