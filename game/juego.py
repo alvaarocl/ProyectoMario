@@ -30,7 +30,7 @@ class Juego:
         self.paquetes = []     # Lista global de todos los paquetes
 
         # Timer spawn paquetes
-        self.tiempo_spawn = 120
+        self.tiempo_spawn = 390
         self.contador_spawn = 0
         self.siguiente_id_paquete = 2
 
@@ -45,7 +45,7 @@ class Juego:
         # Jefe
         self.jefe_activo = False
         self.jefe_timer = 0
-        self.fallos_para_jefe = 2      # Cada cuántos fallos aparece
+        self.fallos_para_jefe = 1      # Cada cuántos fallos aparece
         self.jefe_duracion = 60        # Frames que se queda
 
         # Niveles / estado general
@@ -56,6 +56,10 @@ class Juego:
 
         # "menu" o "juego"
         self.estado = "menu"
+
+        #Camion
+        self.carga_camion = 0
+        self.carga_max = 8
 
     # -------------------------------------------------
     #   CONFIGURACIÓN DE CINTAS Y NIVELES
@@ -203,7 +207,7 @@ class Juego:
             self.cintas_activas = 6  # 0–5
             for i, cinta in enumerate(self.cintas):
                 if i < self.cintas_activas:
-                    cinta.velocidad = 1
+                    cinta.velocidad = 3
             self.incremento_paq = 50
             self.repartos_para_eliminar_fallo = 3
 
@@ -302,24 +306,52 @@ class Juego:
             return
 
         # 3) Lógica normal del juego
+        nivel = self.nivel
+        if nivel == 1 or nivel == 4:
+            self.pisos_mario = [224, 183, 142]
+            self.pisos_luigi = [224, 199, 158]
+        elif nivel == 2:
+            self.pisos_mario = [224, 183, 142, 101]
+            self.pisos_luigi = [224, 199, 158, 117]
+        elif nivel == 3:
+            self.pisos_mario = [224, 183, 142, 101, 60]
+            self.pisos_luigi = [224, 199, 158, 117, 76]
+        # Movimiento
+        nivel = self.nivel
+        if nivel == 4:
+            if pyxel.btnp(pyxel.KEY_S):
+                if self.mario_piso < len(self.pisos_mario) - 1:
+                    self.mario_piso += 1
+            if pyxel.btnp(pyxel.KEY_W):
+                if self.mario_piso > 0:
+                    self.mario_piso -= 1
+            self.mario_y = self.pisos_mario[self.mario_piso]
 
-        # Movimiento Mario
-        if pyxel.btnp(pyxel.KEY_W):
-            if self.mario_piso < len(self.pisos_mario) - 1:
-                self.mario_piso += 1
-        if pyxel.btnp(pyxel.KEY_S):
-            if self.mario_piso > 0:
-                self.mario_piso -= 1
-        self.mario_y = self.pisos_mario[self.mario_piso]
+            # Movimiento Luigi
+            if pyxel.btnp(pyxel.KEY_DOWN):
+                if self.luigi_piso < len(self.pisos_luigi) - 1:
+                    self.luigi_piso += 1
+            if pyxel.btnp(pyxel.KEY_UP):
+                if self.luigi_piso > 0:
+                    self.luigi_piso -= 1
+            self.luigi_y = self.pisos_luigi[self.luigi_piso]
+        else:
+            if pyxel.btnp(pyxel.KEY_W):
+                if self.mario_piso < len(self.pisos_mario) - 1:
+                    self.mario_piso += 1
+            if pyxel.btnp(pyxel.KEY_S):
+                if self.mario_piso > 0:
+                    self.mario_piso -= 1
+            self.mario_y = self.pisos_mario[self.mario_piso]
 
-        # Movimiento Luigi
-        if pyxel.btnp(pyxel.KEY_UP):
-            if self.luigi_piso < len(self.pisos_luigi) - 1:
-                self.luigi_piso += 1
-        if pyxel.btnp(pyxel.KEY_DOWN):
-            if self.luigi_piso > 0:
-                self.luigi_piso -= 1
-        self.luigi_y = self.pisos_luigi[self.luigi_piso]
+            # Movimiento Luigi
+            if pyxel.btnp(pyxel.KEY_UP):
+                if self.luigi_piso < len(self.pisos_luigi) - 1:
+                    self.luigi_piso += 1
+            if pyxel.btnp(pyxel.KEY_DOWN):
+                if self.luigi_piso > 0:
+                    self.luigi_piso -= 1
+            self.luigi_y = self.pisos_luigi[self.luigi_piso]
 
         # Spawn periódico de paquetes
         self.contador_spawn += 1
@@ -402,7 +434,14 @@ class Juego:
 
         # Camion
         pyxel.blt(25, 180, 1, 0, 120, 88, 8, 0)
-        pyxel.blt(65, 150, 0, 0, 64, 48, 32, 0)
+
+        # Cada sprite del camión ocupa 48 px de ancho en la hoja
+        camion_sprite_x = 48 * self.carga_camion
+        camion_sprite_y = 64
+
+        # Dibujar camion en pantalla
+        # (25, 120) es la ubicación donde lo estabas dibujando
+        pyxel.blt(65, 150, 0, camion_sprite_x, camion_sprite_y, 48, 32, 9) #camion
         pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         # Puerta
@@ -686,11 +725,17 @@ class Juego:
         # 1. Calcular siguiente cinta
         siguiente_cinta = paquete.cinta_actual + 1
 
-        # 2. Si ya está en la última cinta → entregar al camión
         if siguiente_cinta >= len(self.cintas):
-            self.entregar_a_camion(paquete)
-            return
+            cinta_actual = self.cintas[paquete.cinta_actual]
+            if paquete in cinta_actual.paquetes:
+                cinta_actual.quitar_paquete(paquete)
+            if paquete in self.paquetes:
+                self.paquetes.remove(paquete)
 
+            self.carga_camion = min(self.carga_camion + 1, self.carga_max)
+
+            self.marcador.sumar_punto_camion()
+            return
         # 3. Obtener cinta actual y siguiente
         cinta_actual = self.cintas[paquete.cinta_actual]
         cinta_nueva = self.cintas[siguiente_cinta]
@@ -721,15 +766,5 @@ class Juego:
 
         paquete.estado = "perdido"
         self.marcador.sumar_fallo()
-
-    def entregar_a_camion(self, paquete):
-        cinta_actual = self.cintas[paquete.cinta_actual]
-        if paquete in cinta_actual.paquetes:
-            cinta_actual.quitar_paquete(paquete)
-
-        paquete.estado = "entregado"
-        # Si quieres también sumar puntos extra aquí,
-        # puedes usar self.marcador.sumar_punto() o similar
-
 
 
