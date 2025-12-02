@@ -302,24 +302,51 @@ class Juego:
             return
 
         # 3) Lógica normal del juego
+        nivel = self.nivel
+        if nivel == 1 or nivel == 4:
+            self.pisos_mario = [224, 183, 142]
+            self.pisos_luigi = [224, 199, 158]
+        elif nivel == 2:
+            self.pisos_mario = [224, 183, 142, 101]
+            self.pisos_luigi = [224, 199, 158, 117]
+        elif nivel == 3:
+            self.pisos_mario = [224, 183, 142, 101, 60]
+            self.pisos_luigi = [224, 199, 158, 117, 76]
+        if nivel == 4:
+            #Movimiento Mario
+            if pyxel.btnp(pyxel.KEY_S):
+                if self.mario_piso < len(self.pisos_mario) - 1:
+                    self.mario_piso += 1
+            if pyxel.btnp(pyxel.KEY_W):
+                if self.mario_piso > 0:
+                    self.mario_piso -= 1
+            self.mario_y = self.pisos_mario[self.mario_piso]
+            # Movimiento Luigi
+            if pyxel.btnp(pyxel.KEY_DOWN):
+                if self.luigi_piso < len(self.pisos_luigi) - 1:
+                    self.luigi_piso += 1
+            if pyxel.btnp(pyxel.KEY_UP):
+                if self.luigi_piso > 0:
+                    self.luigi_piso -= 1
+            self.luigi_y = self.pisos_luigi[self.luigi_piso]
+        else:
+            # Movimiento Mario
+            if pyxel.btnp(pyxel.KEY_W):
+                if self.mario_piso < len(self.pisos_mario) - 1:
+                    self.mario_piso += 1
+            if pyxel.btnp(pyxel.KEY_S):
+                if self.mario_piso > 0:
+                    self.mario_piso -= 1
+            self.mario_y = self.pisos_mario[self.mario_piso]
 
-        # Movimiento Mario
-        if pyxel.btnp(pyxel.KEY_W):
-            if self.mario_piso < len(self.pisos_mario) - 1:
-                self.mario_piso += 1
-        if pyxel.btnp(pyxel.KEY_S):
-            if self.mario_piso > 0:
-                self.mario_piso -= 1
-        self.mario_y = self.pisos_mario[self.mario_piso]
-
-        # Movimiento Luigi
-        if pyxel.btnp(pyxel.KEY_UP):
-            if self.luigi_piso < len(self.pisos_luigi) - 1:
-                self.luigi_piso += 1
-        if pyxel.btnp(pyxel.KEY_DOWN):
-            if self.luigi_piso > 0:
-                self.luigi_piso -= 1
-        self.luigi_y = self.pisos_luigi[self.luigi_piso]
+            # Movimiento Luigi
+            if pyxel.btnp(pyxel.KEY_UP):
+                if self.luigi_piso < len(self.pisos_luigi) - 1:
+                    self.luigi_piso += 1
+            if pyxel.btnp(pyxel.KEY_DOWN):
+                if self.luigi_piso > 0:
+                    self.luigi_piso -= 1
+            self.luigi_y = self.pisos_luigi[self.luigi_piso]
 
         # Spawn periódico de paquetes
         self.contador_spawn += 1
@@ -632,7 +659,6 @@ class Juego:
         # Columna central
         for y in [192, 128, 64, 0]:
             pyxel.blt(240, y, 0, 32, 184, 16, 64, 0)
-
         # Mario
         pyxel.blt(self.mario_x, self.mario_y, 0, 0, 0, 16, 16, 0)
         # Luigi
