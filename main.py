@@ -10,3 +10,5 @@ juego = Juego()
 pyxel.run(juego.update, juego.draw)
 
 
+
+
