@@ -842,5 +842,3 @@ class Juego:
         if self.marcador.game_over():
             self.estado = "gameover"
             return
-
-
