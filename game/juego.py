@@ -13,10 +13,16 @@ class Juego:
         self.mario_y = 224
         self.mario_piso = 0
 
+        self.mario_estado = "idle"
+        self.mario_timer = 0
+
         # Posicion Luigi
         self.luigi_x = 345
         self.luigi_y = 224
         self.luigi_piso = 0
+
+        self.luigi_estado = "idle"
+        self.luigi_timer = 0
 
         # Pisos jugables (coordenadas Y donde se paran los personajes)
         self.pisos_mario = [224, 183, 142, 101, 60]
@@ -212,7 +218,7 @@ class Juego:
             self.cintas_activas = 6  # 0–5
             for i, cinta in enumerate(self.cintas):
                 if i < self.cintas_activas:
-                    cinta.velocidad = 4
+                    cinta.velocidad = 1
             self.incremento_paq = 50
             self.repartos_para_eliminar_fallo = 3
 
@@ -401,6 +407,16 @@ class Juego:
         if not self.jefe_activo and self.marcador.fallos() >= self.fallos_para_jefe:
             self.jefe_activo = True
             self.jefe_timer = self.jefe_duracion
+
+        if self.mario_timer > 0:
+            self.mario_timer -= 1
+            if self.mario_timer <= 0:
+                self.mario_estado = "idle"
+
+        if self.luigi_timer > 0:
+            self.luigi_timer -= 1
+            if self.luigi_timer <= 0:
+                self.luigi_estado = "idle"
 
     # -------------------------------------------------
     #   UPDATE MENÚ
@@ -738,10 +754,25 @@ class Juego:
         for y in [192, 128, 64, 0]:
             pyxel.blt(240, y, 0, 32, 184, 16, 64, 0)
 
-        # Mario
-        pyxel.blt(self.mario_x, self.mario_y, 0, 0, 0, 16, 16, 0)
         # Luigi
-        pyxel.blt(self.luigi_x, self.luigi_y, 0, 16, 16, 16, 16, 0)
+        if self.mario_estado == "idle":
+            u_mario, v_mario = 0, 0
+        else:
+            u_mario, v_mario = 16, 0
+
+        pyxel.blt(self.mario_x, self.mario_y, 0, u_mario, v_mario, 16, 16, 0)
+
+        # Mario
+        if self.luigi_estado == "idle" and self.luigi_piso == 0 and paquete.estado != "invisible":
+            u_luigi, v_luigi = 16, 16
+        elif self.luigi_estado == "idle":
+            u_luigi, v_luigi = 0, 16
+        elif self.luigi_estado == "idle" and self.luigi_piso != 0:
+            u_luigi, v_luigi = 0, 16
+        else:
+            u_luigi, v_luigi = 32, 16
+
+        pyxel.blt(self.luigi_x, self.luigi_y, 0, u_luigi, v_luigi, 16, 16, 0)
 
         # Marcador
         self.marcador.dibujar()
@@ -768,15 +799,25 @@ class Juego:
 
             paquete.piso_paquete = paquete.cinta_actual // 2
             paquete_recogido = False
+            recogido_por = None
 
             if paquete.cinta_actual % 2 == 0:
                 if self.mario_piso == paquete.piso_paquete:
                     paquete_recogido = True
+                    recogido_por = "mario"
             else:
                 if self.luigi_piso == paquete.piso_paquete + 1:
                     paquete_recogido = True
+                    recogido_por = "luigi"
 
             if paquete_recogido:
+                if recogido_por == "mario":
+                    self.mario_estado = "levantando"
+                    self.mario_timer = 8
+                elif recogido_por == "luigi":
+                    self.luigi_estado = "levantando"
+                    self.luigi_timer = 8
+
                 self.subir_paquete(paquete)
             else:
                 self.perder_paquete(paquete)
