@@ -59,29 +59,30 @@ class Cinta:
             self.__paquetes.remove(paquete)
 
     def actualizar_movimiento(self):
-        for paquete in self.__paquetes:
-            if paquete.estado == "perdido":
-                paquete.posicion_paquete_x = nueva_x
-                if paquete.posicion_paquete_y > 260:
-                    paquete.estado = "fuera"
-                continue
-
+        for paquete in list(self.paquetes):
+            # Mover en X
             nueva_x = paquete.posicion_paquete_x + self.__velocidad * self.__direccion
             paquete.posicion_paquete_x = nueva_x
 
-            if self.__id_cinta == 0 and paquete.estado == "spawn":
-                if nueva_x <= 383:
-                    paquete.estado = "fin_spawn"
+            # INVISIBLE SOLO PARA CINTA 0
+            if self.__id_cinta == 0:
+                if paquete.estado == "spawn" and nueva_x <= 383:
+                    paquete.estado = "invisible"
+
+            # SI LA CAJA ES INVISIBLE, NO PUEDE HACER FIN_CINTA
+            if paquete.estado == "invisible" and nueva_x <= 310:
+                paquete.estado = "fin_spawn"
+
+            if paquete.estado == "invisible":
                 continue
 
-            if self.__direccion == 1:
+            # DETECTAR FIN CINTA
+            if self.__direccion == 1:  # derecha
                 if nueva_x >= self.__x_fin:
                     paquete.estado = "fin_cinta"
-            else:
+            else:  # izquierda
                 if nueva_x <= self.__x_fin:
                     paquete.estado = "fin_cinta"
-
-
 
     def __str__(self):
         cantidad = len(self.__paquetes)

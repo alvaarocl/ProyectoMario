@@ -30,7 +30,7 @@ class Juego:
         self.paquetes = []     # Lista global de todos los paquetes
 
         # Timer spawn paquetes
-        self.tiempo_spawn = 270
+        self.tiempo_spawn = 120
         self.contador_spawn = 0
         self.siguiente_id_paquete = 2
 
@@ -476,7 +476,6 @@ class Juego:
 
         if self.camion_descanso:
             # === CASO 1: EL CAMIÓN SE HA IDO ===
-            # No dibujamos NADA del camión aquí.
 
             # Solo dibujamos el humo si toca
             if self.camion_humo:
@@ -487,7 +486,7 @@ class Juego:
         else:
             # === CASO 2: EL CAMIÓN ESTÁ AQUÍ ===
 
-            # 1. Dibujamos la base/ruedas (Esta línea la tenías fuera antes, ¡MÉTELA AQUÍ!)
+            # 1. Dibujamos la base/ruedas
             pyxel.blt(65, 150, 0, 0, 64, 48, 32, 8)
 
             # 2. Calculamos sprite según la carga
