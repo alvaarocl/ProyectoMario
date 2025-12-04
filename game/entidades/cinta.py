@@ -15,6 +15,8 @@ class Cinta:
         self.__velocidad = velocidad
         self.__paquetes = []
 
+        self.centro_cinta = {0: 220, 1:220, 2:220, 3:220, 4:220, 5:220, 6:220, 7:220, 8:220}
+
     @property
     def id(self):
         return self.__id_cinta
@@ -60,27 +62,33 @@ class Cinta:
 
     def actualizar_movimiento(self):
         for paquete in list(self.paquetes):
+
+            # Animación al pasar por centro
+            centro = (self.__x_inicio + self.__x_fin) / 2
+            if abs(paquete.posicion_paquete_x - centro) < 3:
+                paquete.animacion = (paquete.animacion + 1) % paquete.animacion_max
+
             # Mover en X
             nueva_x = paquete.posicion_paquete_x + self.__velocidad * self.__direccion
             paquete.posicion_paquete_x = nueva_x
 
-            # INVISIBLE SOLO PARA CINTA 0
+            # INVISIBLE SOLO EN CINTA 0
             if self.__id_cinta == 0:
                 if paquete.estado == "spawn" and nueva_x <= 383:
                     paquete.estado = "invisible"
 
-            # SI LA CAJA ES INVISIBLE, NO PUEDE HACER FIN_CINTA
+            # SI ES INVISIBLE → NO HACER fin_cinta
             if paquete.estado == "invisible" and nueva_x <= 310:
                 paquete.estado = "fin_spawn"
 
             if paquete.estado == "invisible":
                 continue
 
-            # DETECTAR FIN CINTA
-            if self.__direccion == 1:  # derecha
+            # FIN DE CINTA
+            if self.__direccion == 1:
                 if nueva_x >= self.__x_fin:
                     paquete.estado = "fin_cinta"
-            else:  # izquierda
+            else:
                 if nueva_x <= self.__x_fin:
                     paquete.estado = "fin_cinta"
 
