@@ -18,6 +18,11 @@ class Paquete:
 
         self.vel_caida = 0
 
+        self.animacion = 0
+        self.animacion_max = 6
+
+        self.paquete_sprite = [(24, 136), (24, 112), (48, 112), (72, 112), (96, 112), (120, 112)]
+
     @property
     def id_paquete(self):
         return self._id_paquete
@@ -47,5 +52,7 @@ class Paquete:
     def draw(self):
         if self.estado == "invisible":
             return
-        pyxel.blt(self.posicion_paquete_x, self.posicion_paquete_y, 0, 24, 136, 16, 16, 0)
+
+        u, v = self.paquete_sprite[self.animacion]
+        pyxel.blt(self.posicion_paquete_x, self.posicion_paquete_y, 0, u, v, 16, 16, 0)
 
