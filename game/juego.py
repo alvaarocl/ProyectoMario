@@ -712,9 +712,8 @@ class Juego:
                 pyxel.blt(425, 185, 0, 16, 32, 16, 16, 0)  # jefe lado izquierdo
             else:
                 pyxel.blt(20, 235, 0, 0, 32, 16, 16, 0)  # jefe lado derecho
-    # -------------------------------------------------
+
     #   LÓGICA PAQUETES
-    # -------------------------------------------------
     def verificar_paquetes_fin_cinta(self):
         for paquete in self.paquetes:
             if paquete.cinta_actual == 0 and paquete.estado == "fin_spawn":
@@ -780,7 +779,7 @@ class Juego:
         # 8. Sumar punto
         self.marcador.sumar_punto()
 
-        if self.marcador.puntos() >= 1:
+        if self.marcador.puntos() >= 300:
             self.estado = "gamewin"
             return
     def perder_paquete(self, paquete):
