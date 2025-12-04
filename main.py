@@ -9,3 +9,4 @@ from game.juego import Juego
 juego = Juego()
 pyxel.run(juego.update, juego.draw)
 
+
