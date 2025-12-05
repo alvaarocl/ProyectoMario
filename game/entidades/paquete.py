@@ -52,7 +52,6 @@ class Paquete:
     def draw(self):
         if self.estado == "invisible":
             return
-
         u, v = self.paquete_sprite[self.animacion]
-        pyxel.blt(self.posicion_paquete_x, self.posicion_paquete_y, 0, u, v, 16, 16, 0)
+        pyxel.blt(self.posicion_paquete_x, self.posicion_paquete_y, 0, u, v, 16, 16, 7)
 
