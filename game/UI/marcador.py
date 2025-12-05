@@ -6,7 +6,7 @@ Universidad Carlos III de Madrid
 import pyxel
 
 class Marcador:
-    def __init__(self, puntos: int = 0, fallos: int = 0, fallos_max: int = 3):
+    def __init__(self, puntos: int = 0, fallos: int = 0, fallos_max: int = 20):
         self.__puntos = puntos
         self.__fallos = fallos
         self.__fallos_max = fallos_max
@@ -35,8 +35,8 @@ class Marcador:
 
     def dibujar(self):
         # Dibujar puntos (arriba a la derecha)
-        pyxel.rect(467, 7, 20, 15, 0)
-        pyxel.text(475, 12, f"{self.__puntos}", 7)
+        pyxel.blt(445,7, 0, 56, 232, 40, 16, 0)
+        pyxel.text(450, 12, f"SCORE:{self.__puntos}", 0)
 
         # Dibujar fallos (3 cuadrados)
         x0 = 10
