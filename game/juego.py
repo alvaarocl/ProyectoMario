@@ -36,7 +36,7 @@ class Juego:
         self.paquetes = []     # Lista global de todos los paquetes
 
         # Timer spawn paquetes
-        self.tiempo_spawn = 120
+        self.tiempo_spawn = 242
         self.contador_spawn = 0
         self.siguiente_id_paquete = 2
 
@@ -214,6 +214,7 @@ class Juego:
                 y -= 20
     def seleccionar_nivel(self, nivel):
         self.nivel = nivel
+        self.crear_cintas()
         if nivel == 1:  # Fácil
             self.cintas_activas = 6  # 0–5
             for i, cinta in enumerate(self.cintas):
@@ -823,48 +824,61 @@ class Juego:
                 self.perder_paquete(paquete)
 
     def subir_paquete(self, paquete):
-        # 1. Calcular siguiente cinta
+        # Índice de la siguiente cinta
         siguiente_cinta = paquete.cinta_actual + 1
 
-        if siguiente_cinta >= len(self.cintas):
+        # Última cinta realmente disponible y última cinta "activa" del nivel
+        ultima_cinta_real = len(self.cintas) - 1
+        ultima_cinta_activa = self.cintas_activas - 1 if hasattr(self, "cintas_activas") else ultima_cinta_real
+
+        # Nos quedamos con la más baja, por seguridad
+        ultima_cinta = min(ultima_cinta_real, ultima_cinta_activa)
+
+        # ------------------------------------------------
+        # 1) SI YA HA PASADO DE LA ÚLTIMA CINTA → CAMIÓN
+        # ------------------------------------------------
+        if siguiente_cinta > ultima_cinta:
             cinta_actual = self.cintas[paquete.cinta_actual]
+
             if paquete in cinta_actual.paquetes:
                 cinta_actual.quitar_paquete(paquete)
+
             if paquete in self.paquetes:
                 self.paquetes.remove(paquete)
 
+            # Sumar carga al camión
             self.carga_camion = min(self.carga_camion + 1, self.carga_max)
+            self.marcador.sumar_punto_camion()
 
+            # Si el camión se llena → modo descanso
             if self.carga_camion >= self.carga_max and not self.camion_descanso:
                 self.camion_descanso = True
                 self.camion_timer = 0
                 self.camion_humo = True
 
-            self.marcador.sumar_punto_camion()
             return
-        # 3. Obtener cinta actual y siguiente
+
+        # ------------------------------------------------
+        # 2) SI NO ES LA ÚLTIMA → SUBE A LA SIGUIENTE CINTA
+        # ------------------------------------------------
         cinta_actual = self.cintas[paquete.cinta_actual]
         cinta_nueva = self.cintas[siguiente_cinta]
 
-        # 4. Quitar de la cinta actual
         if paquete in cinta_actual.paquetes:
             cinta_actual.quitar_paquete(paquete)
 
-        # 5. Actualizar datos del paquete
         paquete.cinta_actual = siguiente_cinta
         paquete.piso_paquete = cinta_nueva.piso
         paquete.estado = "moviendo"
-
-        # 6. Reposicionar en la nueva cinta
         paquete.posicion_paquete_x = cinta_nueva.x_inicio
         paquete.posicion_paquete_y = cinta_nueva.y - 5
 
-        # 7. Añadir a la nueva cinta
         cinta_nueva.agregar_paquete(paquete)
 
-        # 8. Sumar punto
+        # Punto por subir de cinta
         self.marcador.sumar_punto()
 
+        # Condición de victoria (si quieres)
         if self.marcador.puntos() >= 300:
             self.estado = "gamewin"
             return

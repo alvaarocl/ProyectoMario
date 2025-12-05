@@ -15,7 +15,7 @@ class Cinta:
         self.__velocidad = velocidad
         self.__paquetes = []
 
-        self.centro_cinta = {0: 220, 1:220, 2:220, 3:220, 4:220, 5:220, 6:220, 7:220, 8:220}
+        self.centro_cinta = {0: 245, 1:245, 2:245, 3:245, 4:245, 5:245, 6:245, 7:245, 8:245}
 
     @property
     def id(self):
@@ -62,33 +62,46 @@ class Cinta:
 
     def actualizar_movimiento(self):
         for paquete in list(self.paquetes):
-
-            # Animación al pasar por centro
-            centro = (self.__x_inicio + self.__x_fin) / 2
-            if abs(paquete.posicion_paquete_x - centro) < 3:
-                paquete.animacion = (paquete.animacion + 1) % paquete.animacion_max
-
-            # Mover en X
-            nueva_x = paquete.posicion_paquete_x + self.__velocidad * self.__direccion
+            # X anterior y nueva
+            x_antes = paquete.posicion_paquete_x
+            nueva_x = x_antes + self.velocidad * self.direccion
             paquete.posicion_paquete_x = nueva_x
 
-            # INVISIBLE SOLO EN CINTA 0
+            # --------- LÓGICA DE SPAWN / INVISIBLE (solo cinta 0) ---------
             if self.__id_cinta == 0:
+                # Entra al tramo invisible
                 if paquete.estado == "spawn" and nueva_x <= 383:
                     paquete.estado = "invisible"
 
-            # SI ES INVISIBLE → NO HACER fin_cinta
-            if paquete.estado == "invisible" and nueva_x <= 310:
-                paquete.estado = "fin_spawn"
+                # Llega al final del tramo invisible (salto al grueso)
+                if paquete.estado == "invisible" and nueva_x <= 310:
+                    paquete.estado = "fin_spawn"
 
-            if paquete.estado == "invisible":
-                continue
+                # Mientras está en el tramo invisible o justo en fin_spawn,
+                # NO queremos fin_cinta ni animación de centro
+                if paquete.estado in ("invisible", "fin_spawn"):
+                    continue
 
-            # FIN DE CINTA
+            # --------- ANIMACIÓN AL CRUZAR EL CENTRO ---------
+            centro = self.centro_cinta[self.__id_cinta]
+
+            # Si la cinta va hacia la derecha
             if self.__direccion == 1:
+                if x_antes < centro <= nueva_x:
+                    # Ha cruzado el centro de izquierda a derecha
+                    paquete.animacion = (paquete.animacion + 1) % paquete.animacion_max
+
+            # Si la cinta va hacia la izquierda
+            else:
+                if x_antes > centro >= nueva_x:
+                    # Ha cruzado el centro de derecha a izquierda
+                    paquete.animacion = (paquete.animacion + 1) % paquete.animacion_max
+
+            # --------- DETECTAR FIN DE CINTA ---------
+            if self.__direccion == 1:  # hacia la derecha
                 if nueva_x >= self.__x_fin:
                     paquete.estado = "fin_cinta"
-            else:
+            else:  # hacia la izquierda
                 if nueva_x <= self.__x_fin:
                     paquete.estado = "fin_cinta"
 
