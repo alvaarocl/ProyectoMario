@@ -26,7 +26,7 @@ class Paquete:
 
     def update(self):
         if self.estado == "perdido":
-            self.y += 3
+            self.y += 2
             if self.y > 260:
                 self.estado = "fuera"
 
