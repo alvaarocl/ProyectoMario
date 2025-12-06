@@ -39,10 +39,15 @@ class Juego:
         self.luigi = Personaje("luigi", 345, config["pisos_luigi"],
                                pyxel.KEY_UP, pyxel.KEY_DOWN)
 
+        self.incremento_paquetes = config["incremento_paquetes"]
+
         # --- ACTIVAR CONTROLES INVERTIDOS SI ES NIVEL 4 ---
         if nivel_id == 4:
             self.mario.controles_invertidos = True
             self.luigi.controles_invertidos = True
+
+        self.repartos_para_vida = config["repartos_para_vida"]
+        self.contador_repartos_completados = 0
 
         self.camion = Camion(config["cap_camion"])
         self.jefe = Jefe(config["int_jefe"])
@@ -69,10 +74,21 @@ class Juego:
             if pyxel.btnp(pyxel.KEY_RETURN): exit()
             return
 
+        # 1. Actualizar Camión
         self.camion.update()
+
+        # -----------------------------------------------------------
+        # 2. DETECCIÓN DE VUELTA AL TRABAJO (JEFE EN AMBOS LADOS)
+        # -----------------------------------------------------------
+        if self.camion.acaba_de_llegar:
+            # Activamos al jefe indicando lado "ambos"
+            self.jefe.activar("ambos", tipo="vuelta")
+
+        # 3. Pausa por descanso (Si el camión está fuera o con humo)
         if self.camion.esta_bloqueando_juego:
             return
 
+            # 4. Resto del juego (Solo si no hay descanso)
         if self.jefe.activo:
             self.jefe.update()
             return
@@ -99,8 +115,10 @@ class Juego:
     def gestionar_spawn(self):
         self.spawn_timer += 1
 
-        # REGLA 1: Si no hay paquetes, spawnea uno inmediatamente
-        if len(self.paquetes) == 0:
+        minimo_paquetes = 1 + (self.marcador.puntos // self.incremento_paquetes)
+
+        # REGLA 1: Si estamos por debajo del mínimo exigido, SPAWN INMEDIATO
+        if len(self.paquetes) < minimo_paquetes:
             self.nuevo_paquete()
             self.spawn_timer = 0
             return
@@ -164,15 +182,46 @@ class Juego:
         self.cintas[p.cinta_actual].quitar_paquete(p)
         idx_sig = p.cinta_actual + 1
 
+        # --- LLEGA AL CAMIÓN ---
         if idx_sig >= len(self.cintas):
-            if self.camion.recibir_paquete(): pass
-            if p in self.paquetes: self.paquetes.remove(p)
-            self.marcador.sumar_punto(10)
+
+            es_el_ultimo = (self.camion.carga + 1 == self.camion.capacidad_max)
+            aceptado = self.camion.recibir_paquete()
+
+            if aceptado:
+                if es_el_ultimo:
+                    self.marcador.sumar_punto(10)
+
+                    # =================================================
+                    #  LIMPIEZA TOTAL: SE VACÍA EL JUEGO PARA EL DESCANSO
+                    # =================================================
+                    # 1. Borramos todos los paquetes de la lista global
+                    self.paquetes.clear()
+
+                    # 2. Borramos los paquetes de dentro de cada cinta
+                    for c in self.cintas:
+                        c.paquetes.clear()
+
+                    # 3. Reiniciamos el timer de spawn para que no salga uno inmediato
+                    self.spawn_timer = 0
+
+                    # Nota: Al hacer .clear(), el paquete 'p' actual también desaparece,
+                    # así que no hace falta hacer remove(p) después.
+                    return
+                    # =================================================
+
+                else:
+                    self.marcador.sumar_punto(1)
+
+            # Si NO era el último, borramos solo este paquete individual
+            if p in self.paquetes:
+                self.paquetes.remove(p)
+
+        # --- SUBE A SIGUIENTE CINTA ---
         else:
             nueva_cinta = self.cintas[idx_sig]
             nueva_cinta.agregar_paquete(p)
             p.estado = "moviendo"
-            # Pequeño empujón para que no detecte fin de cinta al instante
             p.x += nueva_cinta.direccion * 2
             self.marcador.sumar_punto(1)
 
@@ -181,17 +230,27 @@ class Juego:
         p.estado = "perdido"
         self.marcador.sumar_fallo()
 
-        # CORRECCIÓN 3: LADO DEL JEFE
-        # Si falla en cinta 0 (spawn), el jefe sale a la DERECHA
+        # --- LÓGICA CORREGIDA PARA EL LADO DEL JEFE ---
+
+        # CASO ESPECIAL CINTA 0 (Tiene dos agujeros)
         if p.cinta_actual == 0:
-            lado = "derecha"
+            # Si la caja está en la mitad derecha (Spawn), el jefe sale a la derecha.
+            # Si la caja llegó al final izquierdo (Luigi), el jefe sale a la izquierda.
+            if p.x > 256:
+                lado = "derecha"
+            else:
+                lado = "izquierda"
+
+        # RESTO DE CINTAS (Solo tienen un final)
         else:
-            # Lógica normal: Impares derecha, Pares izquierda
-            lado = "derecha" if p.cinta_actual % 2 != 0 else "izquierda"
+            # Cintas Impares (1, 3...) acaban a la Derecha -> Jefe Derecha
+            # Cintas Pares (2, 4...) acaban a la Izquierda -> Jefe Izquierda
+            if p.cinta_actual % 2 != 0:
+                lado = "derecha"
+            else:
+                lado = "izquierda"
 
-        self.jefe.activar(lado)
-
-        # ... (Resto del código de la clase Juego) ...
+        self.jefe.activar(lado, tipo="fallo")
 
     def draw(self):
             # 1. MENÚ
