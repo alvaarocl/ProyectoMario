@@ -1,60 +1,44 @@
-"""
-Created by Álvaro Carpintero López nov 2025
-Universidad Carlos III de Madrid
-"""
-
 import pyxel
 
+
 class Marcador:
-    def __init__(self, puntos: int = 0, fallos: int = 0, fallos_max: int = 20):
-        self.__puntos = puntos
-        self.__fallos = fallos
-        self.__fallos_max = fallos_max
+    def __init__(self):
+        self.puntos = 0
+        self.fallos = 0
+        self.max_fallos = 3
 
-    def sumar_punto(self):
-        self.__puntos += 1
+    def reiniciar(self, max_fallos):
+        self.puntos = 0
+        self.fallos = 0
+        self.max_fallos = max_fallos
 
-    def sumar_punto_camion(self):
-        self.__puntos += 10
+    def sumar_punto(self, cantidad=1):
+        self.puntos += cantidad
 
     def sumar_fallo(self):
-        self.__fallos += 1
-
-    def reiniciar(self):
-        self.__puntos = 0
-        self.__fallos = 0
-
-    def puntos(self):
-        return self.__puntos
-
-    def fallos(self):
-        return self.__fallos
+        self.fallos += 1
 
     def game_over(self):
-       return self.__fallos >= self.__fallos_max
+        return self.fallos >= self.max_fallos
 
     def dibujar(self):
-        # Dibujar puntos (arriba a la derecha)
-        pyxel.blt(445,7, 0, 56, 232, 40, 16, 0)
-        pyxel.text(450, 12, f"SCORE:{self.__puntos}", 0)
+        # PUNTUACIÓN
+        pyxel.blt(455, 20, 0, 56, 232, 40, 16, 0)
+        pyxel.text(460, 25, f"SCORE:{self.puntos}", 0)
 
-        # Dibujar fallos (3 cuadrados)
-        x0 = 10
-        y0 = 5
-        tam = 15
-        sep = 20
-        u = 0
-        v = 128
-        w = 16
-        h = 16
+        # VIDAS (Cuadrados Verdes vs X Rojas)
+        x0, y0 = 10, 5
+        separacion = 20
 
-        for i in range(self.__fallos_max):
-            x = x0 + i * sep
-            pyxel.rect(x, y0, tam, tam, 11)
-            if i + 1 > self.__fallos:
-                pyxel.rect(x, y0, tam, tam, 11)  # Fallo
-            else:
-                pyxel.blt(x, y0, 0, u, v, w, h, 0) # Vacío
+        for i in range(self.max_fallos):
+            x = x0 + i * separacion
 
-        if self.__fallos >= 3:
-            pyxel.blt(10, 30, 0, 56, 208, 151, 16, 0)
+            # 1. SIEMPRE dibujamos el cuadrado verde (vida disponible o fondo)
+            # El color 11 es verde en la paleta estándar de Pyxel
+            pyxel.rect(x, y0, 15, 15, 11)
+
+            # 2. SI hemos fallado esta vida, dibujamos la X encima
+            # Ejemplo: Si tengo 1 fallo, dibujará la X solo cuando i sea 0.
+            if i < self.fallos:
+                # Ajusta las coordenadas UV (0, 128) a donde tengas tu sprite de la X
+                pyxel.blt(x, y0, 0, 0, 128, 16, 16, 0)
