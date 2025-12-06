@@ -1,69 +1,65 @@
+import pyxel
+
+
 class Jefe:
-    def __init__(self, dificultad: str, nombre: str = "The Boss"):
-        self._nombre = nombre
-        self._fallos = 0
+    def __init__(self, intervalo_reparacion):
+        self.intervalo = intervalo_reparacion
+        self.activo = False
+        self.timer = 0
+        self.duracion = 60
+        self.lado = "izquierda"
+        self.tipo_enfado = "fallo"
 
-        # Configuración según dificultad
-        if dificultad.lower() == "facil":
-            self._intervalo_eliminar = 3
-            self._puede_eliminar = True
-        elif dificultad.lower() == "medio":
-            self._intervalo_eliminar = 5
-            self._puede_eliminar = True
-        elif dificultad.lower() == "extremo":
-            self._intervalo_eliminar = 5
-            self._puede_eliminar = True
-        elif dificultad.lower() == "crazy":
-            self._intervalo_eliminar = 0
-            self._puede_eliminar = False
-        else:
-            raise ValueError("Dificultad no válida")
+    def activar(self, lado, tipo="fallo"):
+        self.activo = True
+        self.timer = self.duracion
+        self.lado = lado
+        self.tipo_enfado = tipo
 
-        self._repartos = 0  # Para contar paquetes entregados
+    def update(self):
+        if self.activo:
+            self.timer -= 1
+            if self.timer <= 0:
+                self.activo = False
 
-    # ---------- PROPIEDADES ----------
-    @property
-    def nombre(self):
-        return self._nombre
+    def draw(self):
+        # Fondo tranquilo siempre (bocadillos/soportes)
+        pyxel.blt(442, 168, 2, 0, 0, 16, 32, 0)
+        pyxel.blt(380, 200, 1, 0, 192, 88, 8, 0)
 
-    @property
-    def fallos(self):
-        return self._fallos
+        # SI EL JEFE ESTÁ ACTIVO
+        if self.activo:
 
-    @property
-    def puede_eliminar_fallos(self):
-        return self._puede_eliminar
+            # 1. CÁLCULO DE ANIMACIÓN (Igual para todos los casos)
+            # Alterna entre 0 y 1 cada 5 frames
+            anim_frame = (pyxel.frame_count // 5) % 2
 
-    # ---------- MÉTODOS PRINCIPALES ----------
-    def registrar_fallo(self, motivo: str):
-        """
-        Se llama cuando ocurre un fallo en el juego:
-        caída de paquete, retraso, error del jugador...
-        """
-        self._fallos += 1
-        return f"{self._nombre} aparece porque: {motivo}. Fallos totales: {self._fallos}"
+            # 2. PREPARAMOS LAS COORDENADAS PARA AMBOS LADOS
+            # (Así podemos usarlas si lado es "izquierda", "derecha" o "ambos")
 
-    def registrar_reparto(self):
-        """
-        Llamado cuando un paquete llega al camión.
-        Sirve para saber cuándo eliminar fallos.
-        """
-        self.__repartos += 1
+            # --- Lado Izquierdo (Base: 32,32 <-> Alt: 0,32) ---
+            if anim_frame == 0:
+                u_izq, v_izq = 32, 32
+            else:
+                u_izq, v_izq = 0, 32
 
-        mensaje = None
+            # --- Lado Derecho (Base: 48,32 <-> Alt: 16,32) ---
+            if anim_frame == 0:
+                u_der, v_der = 48, 32
+            else:
+                u_der, v_der = 16, 32
 
-        if self.__puede_eliminar and self.__repartos >= self.__intervalo_eliminar:
-            self.__repartos = 0
-            if self.__fallos > 0:
-                self.__fallos -= 1
-                mensaje = f"{self.__nombre} elimina un fallo. Fallos restantes: {self.__fallos}"
+            # 3. DIBUJAR SEGÚN EL LADO ACTIVO
 
-        return mensaje
+            if self.lado == "izquierda":
+                # Solo izquierda
+                pyxel.blt(20, 235, 0, u_izq, v_izq, 16, 16, 0)
 
-    def reiniciar(self):
-        """Reinicia fallos y repartos al empezar un nuevo nivel."""
-        self.__fallos = 0
-        self.__repartos = 0
+            elif self.lado == "derecha":
+                # Solo derecha
+                pyxel.blt(425, 185, 0, u_der, v_der, 16, 16, 0)
 
-    def __str__(self):
-        return f"{self._nombre} (fallos actuales: {self._fallos})"
+            elif self.lado == "ambos":
+                # Ambos lados a la vez (con sus respectivas animaciones correctas)
+                pyxel.blt(20, 235, 0, u_izq, v_izq, 16, 16, 0)  # Izq
+                pyxel.blt(425, 185, 0, u_der, v_der, 16, 16, 0)  # Der
