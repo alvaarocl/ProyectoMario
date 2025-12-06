@@ -28,7 +28,7 @@ class Cinta:
         paquete.cinta_actual = self.id
         paquete.piso_paquete = self.piso
         paquete.x = self.x_inicio
-        paquete.y = self.y - 6
+        paquete.y = self.y - 8
         self.paquetes.append(paquete)
 
     def quitar_paquete(self, paquete):
