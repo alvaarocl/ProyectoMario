@@ -18,6 +18,10 @@ class Marcador:
     def sumar_fallo(self):
         self.fallos += 1
 
+    def restar_fallo(self):
+        if self.fallos > 0:
+            self.fallos -= 1
+
     def game_over(self):
         return self.fallos >= self.max_fallos
 
