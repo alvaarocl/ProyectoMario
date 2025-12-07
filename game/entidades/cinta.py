@@ -54,7 +54,7 @@ class Cinta:
                         x_ant < self.centro <= p.x) if self.direccion == 1 else (
                         x_ant > self.centro >= p.x)
             if cruzando:
-                p.girar()
+                p.cambiar()
 
             # Detectar fin de cinta
             fin = (p.x >= self.x_fin) if self.direccion == 1 else (

@@ -28,6 +28,7 @@ class Juego:
         self.paquetes = []
         self.spawn_timer = 0
 
+    #Metodo para inicializar con todos las configuraciones
     def iniciar_juego(self, nivel_id):
         self.nivel_id = nivel_id
         config = CONFIG_NIVELES[nivel_id]
@@ -41,7 +42,7 @@ class Juego:
 
         self.incremento_paquetes = config["incremento_paquetes"]
 
-        # --- ACTIVAR CONTROLES INVERTIDOS SI ES NIVEL 4 ---
+        # Controles invertidos si es nivel Crazy
         if nivel_id == 4:
             self.mario.controles_invertidos = True
             self.luigi.controles_invertidos = True
@@ -60,12 +61,14 @@ class Juego:
         self.nuevo_paquete()
         self.estado = "juego"
 
+    #Metodo para generar paquetes
     def nuevo_paquete(self):
         p = Paquete(len(self.paquetes) + 1)
         self.cintas[0].agregar_paquete(p)
         p.estado = "spawn"
         self.paquetes.append(p)
 
+    #Metodo para actualizar las pantallas y sprites
     def update(self):
         if self.estado == "menu":
             self.update_menu()
@@ -77,18 +80,15 @@ class Juego:
         # 1. Actualizar Camión
         self.camion.update()
 
-        # -----------------------------------------------------------
-        # 2. DETECCIÓN DE VUELTA AL TRABAJO (JEFE EN AMBOS LADOS)
-        # -----------------------------------------------------------
+        #2. Jefe manda al trabajo
         if self.camion.acaba_de_llegar:
-            # Activamos al jefe indicando lado "ambos"
             self.jefe.activar("ambos", tipo="vuelta")
 
-        # 3. Pausa por descanso (Si el camión está fuera o con humo)
+        # 3. Pausa por descanso
         if self.camion.esta_bloqueando_juego:
             return
 
-            # 4. Resto del juego (Solo si no hay descanso)
+        # 4. Resto del juego
         if self.jefe.activo:
             self.jefe.update()
             return
@@ -106,35 +106,34 @@ class Juego:
         if self.marcador.game_over():
             self.estado = "gameover"
 
+    #Controles del menu
     def update_menu(self):
         if pyxel.btnp(pyxel.KEY_1): self.iniciar_juego(1)
         if pyxel.btnp(pyxel.KEY_2): self.iniciar_juego(2)
         if pyxel.btnp(pyxel.KEY_3): self.iniciar_juego(3)
         if pyxel.btnp(pyxel.KEY_4): self.iniciar_juego(4)
 
+    #Spawnear cajas
     def gestionar_spawn(self):
         self.spawn_timer += 1
 
         minimo_paquetes = 1 + (self.marcador.puntos // self.incremento_paquetes)
 
-        # REGLA 1: Si estamos por debajo del mínimo exigido, SPAWN INMEDIATO
+        #Minimo de paquetes en juego
         if len(self.paquetes) < minimo_paquetes:
             self.nuevo_paquete()
             self.spawn_timer = 0
             return
 
-        # REGLA 2: Dificultad Dinámica
-        # Base 242 frames. Restamos tiempo según los puntos.
-        # Tope mínimo: 60 frames (para que no sea imposible).
+        #Tiempo de spawn, maximo 60
         tiempo_objetivo = max(60, 242 - (self.marcador.puntos // 2))
 
         if self.spawn_timer >= tiempo_objetivo:
             self.spawn_timer = 0
             self.nuevo_paquete()
 
-    # --- AQUÍ ESTÁN LOS CAMBIOS PRINCIPALES ---
+    #Metodo para pasar de cinta cada paquete, cinta 0
     def gestionar_transferencias(self):
-        # Usamos list() para evitar errores al modificar la lista
         for p in list(self.paquetes):
 
             # 1. SALIDA DEL SPAWN (Cinta 0)
@@ -143,46 +142,39 @@ class Juego:
                 # Comprobamos si Luigi está en el sitio (Piso 0)
                 if self.luigi.piso_actual == 0:
 
-                    # --- CORRECCIÓN: SALTO DENTRO DE LA MISMA CINTA 0 ---
-
                     # 1. Animación personaje
                     self.luigi.levantar_paquete()
-
-                    # 2. Teletransporte (Salto)
-                    # No cambiamos p.cinta_actual (sigue siendo la 0)
-                    # Simplemente la movemos a la coordenada donde empieza lo "visible"
                     p.x = 315
 
-                    # 3. Cambiar estado para que empiece a moverse normal
+                    # 2. Cambiar estado para que empiece a moverse normal
                     p.estado = "moviendo"
 
-                    # Nota: No hace falta ajustar Y porque sigue en la misma cinta
-
                 else:
-                    # Si Luigi no está, se cae por el hueco (383)
+                    # Si Luigi no está, se cae por el hueco
                     self.fallar_paquete(p)
 
-            # 2. FIN DE CINTA NORMAL (Cuando llega al final de cualquier cinta, incluida la 0)
+            #Detectar fin de la cinta
             elif p.estado == "fin_cinta":
                 self.intentar_subir_nivel(p)
 
+    #Detectar los personajes en la posicion adecuada
     def intentar_subir_nivel(self, p):
         es_mario = (p.cinta_actual % 2 == 0)
         personaje = self.mario if es_mario else self.luigi
         offset = 0 if es_mario else 1
 
         if personaje.piso_actual == p.piso_paquete + offset:
-            # ANIMACIÓN ESTÁNDAR AL SUBIR DE NIVEL
             personaje.levantar_paquete()
             self.mover_paquete_siguiente_cinta(p)
         else:
             self.fallar_paquete(p)
 
+    # Metodo para pasar de cinta cada paquete
     def mover_paquete_siguiente_cinta(self, p):
         self.cintas[p.cinta_actual].quitar_paquete(p)
         idx_sig = p.cinta_actual + 1
 
-        # --- LLEGA AL CAMIÓN ---
+        # Llegada al camion
         if idx_sig >= len(self.cintas):
 
             es_el_ultimo = (self.camion.carga + 1 == self.camion.capacidad_max)
@@ -192,32 +184,26 @@ class Juego:
                 if es_el_ultimo:
                     self.marcador.sumar_punto(10)
 
-                    # =================================================
-                    #  LIMPIEZA TOTAL: SE VACÍA EL JUEGO PARA EL DESCANSO
-                    # =================================================
-                    # 1. Borramos todos los paquetes de la lista global
+                    #Limpieza cuando se completa camion
                     self.paquetes.clear()
 
-                    # 2. Borramos los paquetes de dentro de cada cinta
+                    # 1. Borramos los paquetes de dentro de cada cinta
                     for c in self.cintas:
                         c.paquetes.clear()
 
-                    # 3. Reiniciamos el timer de spawn para que no salga uno inmediato
+                    # 2. Reiniciamos el timer de spawn para que no salga uno inmediato
                     self.spawn_timer = 0
 
-                    # Nota: Al hacer .clear(), el paquete 'p' actual también desaparece,
-                    # así que no hace falta hacer remove(p) después.
                     return
-                    # =================================================
 
                 else:
                     self.marcador.sumar_punto(1)
 
-            # Si NO era el último, borramos solo este paquete individual
+            # Si no era el último, borramos solo este paquete individual
             if p in self.paquetes:
                 self.paquetes.remove(p)
 
-        # --- SUBE A SIGUIENTE CINTA ---
+        # Subir a siguiente cinta
         else:
             nueva_cinta = self.cintas[idx_sig]
             nueva_cinta.agregar_paquete(p)
@@ -225,33 +211,30 @@ class Juego:
             p.x += nueva_cinta.direccion * 2
             self.marcador.sumar_punto(1)
 
+    #Metodo para cuando se pierde un paquete y aparicion de jefe
     def fallar_paquete(self, p):
         self.cintas[p.cinta_actual].quitar_paquete(p)
         p.estado = "perdido"
         self.marcador.sumar_fallo()
 
-        # --- LÓGICA CORREGIDA PARA EL LADO DEL JEFE ---
-
-        # CASO ESPECIAL CINTA 0 (Tiene dos agujeros)
+        #Cinta 0
         if p.cinta_actual == 0:
-            # Si la caja está en la mitad derecha (Spawn), el jefe sale a la derecha.
-            # Si la caja llegó al final izquierdo (Luigi), el jefe sale a la izquierda.
             if p.x > 256:
                 lado = "derecha"
             else:
                 lado = "izquierda"
 
-        # RESTO DE CINTAS (Solo tienen un final)
+        # Resto de cintas
         else:
-            # Cintas Impares (1, 3...) acaban a la Derecha -> Jefe Derecha
-            # Cintas Pares (2, 4...) acaban a la Izquierda -> Jefe Izquierda
             if p.cinta_actual % 2 != 0:
                 lado = "derecha"
             else:
                 lado = "izquierda"
 
+        #Aparicion de jefe
         self.jefe.activar(lado, tipo="fallo")
 
+    #Metodo para dibujar el juego
     def draw(self):
             # 1. MENÚ
             if self.estado == "menu":
@@ -274,7 +257,7 @@ class Juego:
             pyxel.cls(6)
             pyxel.bltm(0, 0, 0, 512, 0, 512, 256)
 
-            # --- CAPAS DEL JUEGO ---
+            # CAPAS DEL JUEGO
             if self.escenario: self.escenario.draw_fondo()
 
             # Paquetes, Cintas y Camión
@@ -292,13 +275,10 @@ class Juego:
             # Frente
             if self.escenario: self.escenario.draw_frente()
 
-            # --- UI (INTERFAZ DE USUARIO) ---
             self.jefe.draw()
             self.marcador.dibujar()
 
-            # ==================================================
-            #  NUEVO: INDICADOR DE NIVEL (Esquina superior izq)
-            # ==================================================
+            # Indicador de nivel
             nombres_niveles = {
                 1: "NIVEL 1 - FACIL",
                 2: "NIVEL 2 - MEDIO",
@@ -306,14 +286,13 @@ class Juego:
                 4: "NIVEL 4 - CRAZY"
             }
 
-            # Obtenemos el nombre (o "Desconocido" si fallara algo)
-            texto_nivel = nombres_niveles.get(self.nivel_id,
-                                              f"NIVEL {self.nivel_id}")
+            # Obtenemos el nombre
+            texto_nivel = nombres_niveles.get(self.nivel_id, f"NIVEL {self.nivel_id}")
 
-            # Dibujamos un pequeño rectángulo negro detrás para que se lea bien
+            # Dibujamos un rectángulo negro
             pyxel.rect(438, 8, len(texto_nivel) * 4 + 4, 9, 0)
 
-            # Dibujamos el texto en blanco (7) o amarillo (10)
+            # Dibujamos el texto
             pyxel.text(440, 10, texto_nivel, 7)
 
 # Ejecución
