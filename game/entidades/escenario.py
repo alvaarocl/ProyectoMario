@@ -4,23 +4,24 @@ class Escenario:
     def __init__(self, nivel_id: int):
         self.nivel_id = nivel_id
 
-    # --- FONDO (Se dibuja PRIMERO) ---
+    #FONDO (Se dibuja PRIMERO)
     def draw_fondo(self):
         self._draw_suelo_y_paredes()
         self._draw_plataformas_y_escaleras()
 
-    # --- FRENTE (Se dibuja AL FINAL, tapando a paquetes y personajes) ---
+    #FRENTE (Se dibuja al final para que aparezca por encima)
     def draw_frente(self):
-        self._draw_salida_cajas()      # <--- MOVIDO AQUÍ (Salida)
-        self._draw_columna_central()   # <--- AQUÍ (Columna gris)
+        self._draw_salida_cajas()      # Salida
+        self._draw_columna_central()   # Columna gris
 
+    #Dibuja la base del escenario
     def _draw_suelo_y_paredes(self):
         # Caída cajas (suelo/fondo donde caen)
         pyxel.blt(155, 240, 2, 16, 48, 32, 16, 6)
         pyxel.blt(310, 240, 2, 16, 48, 32, 16, 6)
         pyxel.blt(360, 240, 2, 16, 48, 32, 16, 6)
 
-        # Escaleras decorativas (izquierda abajo)
+        # Escaleras decorativas
         pyxel.blt(88, 240, 2, 0, 48, 16, 16, 6)
         pyxel.blt(102, 229, 2, 16, 48, 32, 16, 6)
         pyxel.blt(56, 240, 2, 16, 48, 32, 16, 6)
@@ -28,16 +29,16 @@ class Escenario:
         pyxel.blt(0, 240, 2, 16, 48, 32, 16, 6)
 
     def _draw_salida_cajas(self):
-        # ESTOS son los gráficos que deben tapar a la caja al salir
-        pyxel.blt(383, 225, 1, 0, 168, 80, 16, 0)
+        pyxel.blt(383, 225, 1, 0, 168, 80, 16, 0)     # ESTOS son los gráficos que deben tapar a la caja al salir
         pyxel.blt(432, 225, 1, 0, 168, 80, 16, 0)
-        # Este parece ser el bloque final de salida
-        pyxel.blt(480, 224, 1, 16, 0, 32, 32, 0)
+        pyxel.blt(480, 224, 1, 16, 0, 32, 32, 0)      # Este es el bloque final de salida
 
+    #Dibuja la columna central
     def _draw_columna_central(self):
         for y in [192, 128, 64, 0]:
             pyxel.blt(240, y, 0, 32, 184, 16, 64, 0)
 
+    #Dibuja plataformas y escaleras
     def _draw_plataformas_y_escaleras(self):
         rangos = {1: (2, 3), 2: (3, 4), 3: (4, 5), 4: (2, 3)}
         if self.nivel_id not in rangos: return
