@@ -43,6 +43,7 @@ class Camion:
         # Estáticos, sprites que no cambian(suelo, pared)
         pyxel.blt(25, 180, 1, 0, 120, 88, 8, 0)
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
+        pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         if self.estado == "fuera": return
 
@@ -59,8 +60,6 @@ class Camion:
             pyxel.blt(65, 142, 1, sx_especial, sy_especial, 48, 40, 8)
             if sx_especial == 144:
                 pyxel.blt(110, 165, 1, 240, 80, 16, 16, 0)
-
-        pyxel.blt(25, 120, 1, 0, 0, 16, 64, 0)
 
         #Animacion del humo
         if self.estado == "humo":
