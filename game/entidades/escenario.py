@@ -21,6 +21,9 @@ class Escenario:
         pyxel.blt(310, 240, 2, 16, 48, 32, 16, 6)
         pyxel.blt(360, 240, 2, 16, 48, 32, 16, 6)
 
+        #Ventana
+        pyxel.blt(410, 70, 0, 88, 0, 16, 16, 10)
+
         # Escaleras decorativas
         pyxel.blt(88, 240, 2, 0, 48, 16, 16, 6)
         pyxel.blt(102, 229, 2, 16, 48, 32, 16, 6)

@@ -255,7 +255,7 @@ class Juego:
 
             # 3. JUEGO ACTIVO
             pyxel.cls(6)
-            pyxel.bltm(0, 0, 0, 512, 0, 512, 256)
+            pyxel.bltm(0, 0, 0, 0, 0, 512, 256)
 
             # CAPAS DEL JUEGO
             if self.escenario: self.escenario.draw_fondo()
