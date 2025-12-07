@@ -3,72 +3,76 @@ import pyxel
 
 class Personaje:
     def __init__(self, tipo: str, x: int, pisos: list, k_up: int, k_down: int):
-        self.tipo = tipo
-        self.x = x
-        self.pisos = pisos
-        self.piso_idx = 0
-        self.y = self.pisos[0]
+        self.__tipo = tipo
+        self.__x = x
+        self.__pisos = pisos
+        self.__piso_idx = 0
+        self.__y = self.__pisos[0]
 
-        self.k_up = k_up
-        self.k_down = k_down
+        self.__k_up = k_up
+        self.__k_down = k_down
 
-        self.estado = "idle"
-        self.timer_anim = 0
-
-        # Controles invertidos para nivel crazy
-        self.controles_invertidos = False
+        self.__estado = "idle"
+        self.__timer_anim = 0
+        self.__controles_invertidos = False
 
     @property
-    def piso_actual(self):
-        return self.piso_idx
+    def piso_actual(self) -> int:
+        return self.__piso_idx
 
-    def update(self):
-        if self.timer_anim > 0:
-            self.timer_anim -= 1
-            if self.timer_anim <= 0:
-                self.estado = "idle"
+    @property
+    def controles_invertidos(self) -> bool:
+        return self.__controles_invertidos
 
-        # LÓGICA DE CONTROLES INVERTIDOS
+    @controles_invertidos.setter
+    def controles_invertidos(self, valor: bool):
+        self.__controles_invertidos = valor
 
-        # Definir qué significa "subir" y "bajar" según el modo
-        accion_subir = -1 if self.controles_invertidos else 1
-        accion_bajar = 1 if self.controles_invertidos else -1
+    # Actualizar movimiento y animación
+    def update(self) -> None:
+        if self.__timer_anim > 0:
+            self.__timer_anim -= 1
+            if self.__timer_anim <= 0:
+                self.__estado = "idle"
 
-        # Tecla ARRIBA
-        if pyxel.btnp(self.k_up):
-            nuevo_idx = self.piso_idx + accion_subir
+        # Lógica de controles invertidos
+        accion_subir = -1 if self.__controles_invertidos else 1
+        accion_bajar = 1 if self.__controles_invertidos else -1
 
-            # Límites
-            if 0 <= nuevo_idx < len(self.pisos):
-                self.piso_idx = nuevo_idx
+        # Tecla Arriba
+        if pyxel.btnp(self.__k_up):
+            nuevo_idx = self.__piso_idx + accion_subir
+            if 0 <= nuevo_idx < len(self.__pisos):
+                self.__piso_idx = nuevo_idx
 
-        # Tecla ABAJO
-        if pyxel.btnp(self.k_down):
-            nuevo_idx = self.piso_idx + accion_bajar
+        # Tecla Abajo
+        if pyxel.btnp(self.__k_down):
+            nuevo_idx = self.__piso_idx + accion_bajar
+            if 0 <= nuevo_idx < len(self.__pisos):
+                self.__piso_idx = nuevo_idx
 
-            # Límites
-            if 0 <= nuevo_idx < len(self.pisos):
-                self.piso_idx = nuevo_idx
+        self.__y = self.__pisos[self.__piso_idx]
 
-        self.y = self.pisos[self.piso_idx]
-    #Metodo para animación
-    def levantar_paquete(self):
-        self.estado = "levantando"
-        self.timer_anim = 8
+    # Iniciar animación levantar
+    def levantar_paquete(self) -> None:
+        self.__estado = "levantando"
+        self.__timer_anim = 8
 
-    #Metodo para dibujar los personajes
-    def draw(self, paquete_en_spawn=False):
+    # Dibujar personaje
+    def draw(self, paquete_en_spawn: bool = False) -> None:
         u, v = 0, 0
-        if self.tipo == "mario":
-            u = 16 if self.estado == "levantando" else 0
+
+        if self.__tipo == "mario":
+            u = 16 if self.__estado == "levantando" else 0
             v = 0
         else:  # Luigi
             v = 16
-            if self.estado == "levantando":
+            if self.__estado == "levantando":
                 u = 32
             else:
-                if self.piso_idx == 0 and not paquete_en_spawn:
+                if self.__piso_idx == 0 and not paquete_en_spawn:
                     u = 16
                 else:
                     u = 0
-        pyxel.blt(self.x, self.y, 0, u, v, 16, 16, 0)
+
+        pyxel.blt(self.__x, self.__y, 0, u, v, 16, 16, 0)

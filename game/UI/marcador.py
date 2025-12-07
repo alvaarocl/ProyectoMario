@@ -3,50 +3,54 @@ import pyxel
 
 class Marcador:
     def __init__(self):
-        self.puntos = 0
-        self.fallos = 0
-        self.max_fallos = 3
+        # Atributos privados
+        self.__puntos = 0
+        self.__fallos = 0
+        self.__max_fallos = 3
 
-    #Reiniciar puntuacion y fallos
-    def reiniciar(self, max_fallos):
-        self.puntos = 0
-        self.fallos = 0
-        self.max_fallos = max_fallos
+    @property
+    def puntos(self) -> int:
+        return self.__puntos
 
-    #Sumar punto al marcador
-    def sumar_punto(self, cantidad=1):
-        self.puntos += cantidad
+    # Reiniciar puntuacion y fallos
+    def reiniciar(self, max_fallos: int) -> None:
+        self.__puntos = 0
+        self.__fallos = 0
+        self.__max_fallos = max_fallos
 
-    #Sumar fallo al marcador
-    def sumar_fallo(self):
-        self.fallos += 1
+    # Sumar punto al marcador
+    def sumar_punto(self, cantidad: int = 1) -> None:
+        self.__puntos += cantidad
 
-    #Restar fallo al marcador
-    def restar_fallo(self):
-        if self.fallos > 0:
-            self.fallos -= 1
+    # Sumar fallo al marcador
+    def sumar_fallo(self) -> None:
+        self.__fallos += 1
 
-    #Definir game over
-    def game_over(self):
-        return self.fallos >= self.max_fallos
+    # Restar fallo (recuperar vida)
+    def restar_fallo(self) -> None:
+        if self.__fallos > 0:
+            self.__fallos -= 1
 
-    #Dibujar marcador y vidas
-    def dibujar(self):
+    # Verificar si hemos perdido
+    def check_game_over(self) -> bool:
+        return self.__fallos >= self.__max_fallos
 
-        # PUNTUACIÓN
+    # Dibujar marcador y vidas
+    def dibujar(self) -> None:
+        # Puntuación
         pyxel.blt(455, 20, 0, 56, 232, 40, 16, 0)
-        pyxel.text(460, 25, f"SCORE:{self.puntos}", 0)
+        pyxel.text(460, 25, f"SCORE:{self.__puntos}", 0)
 
-        # VIDAS
+        # Vidas
         x0, y0 = 10, 5
         separacion = 20
 
-        for i in range(self.max_fallos):
+        for i in range(self.__max_fallos):
             x = x0 + i * separacion
 
-            #Dibujamos el cuadrado verde
+            # Dibujamos el cuadrado verde (fondo)
             pyxel.rect(x, y0, 15, 15, 11)
 
-            # Dibujamos la X encima
-            if i < self.fallos:
+            # Dibujamos la X encima si está fallado
+            if i < self.__fallos:
                 pyxel.blt(x, y0, 0, 0, 128, 16, 16, 0)
