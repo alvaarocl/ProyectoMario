@@ -15,7 +15,7 @@ class Personaje:
         self.estado = "idle"
         self.timer_anim = 0
 
-        # NUEVO: Bandera para controles invertidos
+        # Controles invertidos para nivel crazy
         self.controles_invertidos = False
 
     @property
@@ -28,7 +28,7 @@ class Personaje:
             if self.timer_anim <= 0:
                 self.estado = "idle"
 
-        # --- LÓGICA DE CONTROLES INVERTIDOS ---
+        # LÓGICA DE CONTROLES INVERTIDOS
 
         # Definir qué significa "subir" y "bajar" según el modo
         accion_subir = -1 if self.controles_invertidos else 1
@@ -37,23 +37,26 @@ class Personaje:
         # Tecla ARRIBA
         if pyxel.btnp(self.k_up):
             nuevo_idx = self.piso_idx + accion_subir
-            # Validar límites (0 a len-1)
+
+            # Límites
             if 0 <= nuevo_idx < len(self.pisos):
                 self.piso_idx = nuevo_idx
 
         # Tecla ABAJO
         if pyxel.btnp(self.k_down):
             nuevo_idx = self.piso_idx + accion_bajar
-            # Validar límites
+
+            # Límites
             if 0 <= nuevo_idx < len(self.pisos):
                 self.piso_idx = nuevo_idx
 
         self.y = self.pisos[self.piso_idx]
-
+    #Metodo para animación
     def levantar_paquete(self):
         self.estado = "levantando"
         self.timer_anim = 8
 
+    #Metodo para dibujar los personajes
     def draw(self, paquete_en_spawn=False):
         u, v = 0, 0
         if self.tipo == "mario":
