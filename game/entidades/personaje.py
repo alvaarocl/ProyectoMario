@@ -17,11 +17,11 @@ class Personaje:
         self.__controles_invertidos = False
 
     @property
-    def piso_actual(self) -> int:
+    def piso_actual(self):
         return self.__piso_idx
 
     @property
-    def controles_invertidos(self) -> bool:
+    def controles_invertidos(self):
         return self.__controles_invertidos
 
     @controles_invertidos.setter
@@ -29,15 +29,22 @@ class Personaje:
         self.__controles_invertidos = valor
 
     # Actualizar movimiento y animación
-    def update(self) -> None:
+    def update(self):
         if self.__timer_anim > 0:
             self.__timer_anim -= 1
             if self.__timer_anim <= 0:
                 self.__estado = "idle"
 
         # Lógica de controles invertidos
-        accion_subir = -1 if self.__controles_invertidos else 1
-        accion_bajar = 1 if self.__controles_invertidos else -1
+        if self.__controles_invertidos:
+            accion_subir = -1
+        else:
+            accion_subir = 1
+
+        if self.__controles_invertidos:
+            accion_bajar = 1
+        else:
+            accion_bajar = -1
 
         # Tecla Arriba
         if pyxel.btnp(self.__k_up):
@@ -54,16 +61,18 @@ class Personaje:
         self.__y = self.__pisos[self.__piso_idx]
 
     # Iniciar animación levantar
-    def levantar_paquete(self) -> None:
+    def levantar_paquete(self):
         self.__estado = "levantando"
         self.__timer_anim = 8
 
     # Dibujar personaje
-    def draw(self, paquete_en_spawn: bool = False) -> None:
-        u, v = 0, 0
+    def draw(self, paquete_en_spawn: bool = False):
 
         if self.__tipo == "mario":
-            u = 16 if self.__estado == "levantando" else 0
+            if self.__estado == "levantando":
+                u = 16
+            else:
+                u = 0
             v = 0
         else:  # Luigi
             v = 16

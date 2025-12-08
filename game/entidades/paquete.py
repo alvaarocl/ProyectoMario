@@ -21,7 +21,7 @@ class Paquete:
 
     # --- Getters y Setters ---
     @property
-    def cinta_actual(self) -> int:
+    def cinta_actual(self):
         return self.__cinta_actual
 
     @cinta_actual.setter
@@ -29,7 +29,7 @@ class Paquete:
         self.__cinta_actual = valor
 
     @property
-    def piso_paquete(self) -> int:
+    def piso_paquete(self):
         return self.__piso_paquete
 
     @piso_paquete.setter
@@ -37,7 +37,7 @@ class Paquete:
         self.__piso_paquete = valor
 
     @property
-    def estado(self) -> str:
+    def estado(self):
         return self.__estado
 
     @estado.setter
@@ -61,19 +61,19 @@ class Paquete:
         self.__y = valor
 
     # Metodo para animar el sprite
-    def girar(self) -> None:
+    def cambiar(self):
         if self.__anim_frame < len(self.__sprites) - 1:
             self.__anim_frame += 1
 
     # Actualizar estado físico (caída)
-    def update(self) -> None:
+    def update(self):
         if self.__estado == "perdido":
             self.__y += 2
             if self.__y > 260:
                 self.__estado = "fuera"
 
     # Dibujar paquete
-    def draw(self) -> None:
+    def draw(self):
         if self.__estado in ["invisible", "fuera"]:
             return
 
