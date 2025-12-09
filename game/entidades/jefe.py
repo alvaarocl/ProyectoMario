@@ -10,25 +10,25 @@ class Jefe:
         self.__tipo_enfado = "fallo"
 
     @property
-    def activo(self) -> bool:
+    def activo(self):
         return self.__activo
 
     # Activar aparición del jefe
-    def activar(self, lado: str, tipo: str = "fallo") -> None:
+    def activar(self, lado: str, tipo: str = "fallo"):
         self.__activo = True
         self.__timer = self.__duracion
         self.__lado = lado
         self.__tipo_enfado = tipo
 
     # Actualizar temporizador
-    def update(self) -> None:
+    def update(self):
         if self.__activo:
             self.__timer -= 1
             if self.__timer <= 0:
                 self.__activo = False
 
     # Dibujar jefe
-    def draw(self) -> None:
+    def draw(self):
         # Fondo
         pyxel.blt(442, 168, 2, 0, 0, 16, 32, 0)
         pyxel.blt(380, 200, 1, 0, 192, 88, 8, 0)

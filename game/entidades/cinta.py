@@ -28,27 +28,27 @@ class Cinta:
 
     # --- Propiedades ---
     @property
-    def id(self) -> int:
+    def id(self):
         return self.__id
 
     @property
-    def piso(self) -> int:
+    def piso(self):
         return self.__piso
 
     @property
-    def direccion(self) -> int:
+    def direccion(self):
         return self.__direccion
 
     @property
-    def y(self) -> int:
+    def y(self):
         return self.__y
 
     @property
-    def paquetes(self) -> List[Paquete]:
+    def paquetes(self):
         return self.__paquetes
 
     # Metodo para añadir paquete
-    def agregar_paquete(self, paquete: Paquete) -> None:
+    def agregar_paquete(self, paquete: Paquete):
         paquete.cinta_actual = self.__id
         paquete.piso_paquete = self.__piso
         paquete.x = self.__x_inicio
@@ -56,16 +56,16 @@ class Cinta:
         self.__paquetes.append(paquete)
 
     # Metodo para quitar paquete
-    def quitar_paquete(self, paquete: Paquete) -> None:
+    def quitar_paquete(self, paquete: Paquete):
         if paquete in self.__paquetes:
             self.__paquetes.remove(paquete)
 
     # Vaciar cinta (para el reset)
-    def limpiar_paquetes(self) -> None:
+    def limpiar_paquetes(self):
         self.__paquetes.clear()
 
     # Actualizar movimiento
-    def update(self) -> None:
+    def update(self):
         for p in self.__paquetes:
             x_ant = p.x
             p.x += self.__velocidad * self.__direccion
@@ -83,7 +83,7 @@ class Cinta:
                 (x_ant > self.__centro >= p.x)
 
             if cruzando:
-                p.girar()
+                p.cambiar()
 
             # Detectar fin de cinta
             fin = (p.x >= self.__x_fin) if self.__direccion == 1 else \
@@ -93,7 +93,7 @@ class Cinta:
                 p.estado = "fin_cinta"
 
     # Dibujar tramos
-    def draw(self) -> None:
+    def draw(self):
         pyxel.blt(self.__draw_x1, self.__y, 1, self.__u, self.__v, self.__w,
                   self.__h, 0)
         pyxel.blt(self.__draw_x2, self.__y, 1, self.__u, self.__v, self.__w,

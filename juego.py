@@ -17,7 +17,6 @@ class Juego:
         self.__estado = "menu"
         self.__nivel_id = 1
 
-        # Atributos privados
         self.__escenario = None
         self.__mario = None
         self.__luigi = None
@@ -31,7 +30,7 @@ class Juego:
         self.__incremento_paquetes = 0
 
     # Inicializar con configuraciones
-    def iniciar_juego(self, nivel_id: int) -> None:
+    def iniciar_juego(self, nivel_id: int):
         self.__nivel_id = nivel_id
         config = CONFIG_NIVELES[nivel_id]
 
@@ -60,19 +59,20 @@ class Juego:
         self.__estado = "juego"
 
     # Generar paquetes
-    def nuevo_paquete(self) -> None:
+    def nuevo_paquete(self):
         p = Paquete(len(self.__paquetes) + 1)
         self.__cintas[0].agregar_paquete(p)
         p.estado = "spawn"
         self.__paquetes.append(p)
 
     # Actualizar pantalla y sprites
-    def update(self) -> None:
+    def update(self):
         if self.__estado == "menu":
             self.update_menu()
             return
         if self.__estado == "gameover":
-            if pyxel.btnp(pyxel.KEY_RETURN): exit()
+            if pyxel.btnp(pyxel.KEY_RETURN):
+                exit()
             return
 
         self.__camion.update()
@@ -94,8 +94,11 @@ class Juego:
         self.__luigi.update()
         self.__jefe.update()
 
-        for c in self.__cintas: c.update()
-        for p in self.__paquetes: p.update()
+        for c in self.__cintas:
+            c.update()
+
+        for p in self.__paquetes:
+            p.update()
 
         self.gestionar_spawn()
         self.gestionar_transferencias()
@@ -104,14 +107,18 @@ class Juego:
             self.__estado = "gameover"
 
     # Controles del menu
-    def update_menu(self) -> None:
-        if pyxel.btnp(pyxel.KEY_1): self.iniciar_juego(1)
-        if pyxel.btnp(pyxel.KEY_2): self.iniciar_juego(2)
-        if pyxel.btnp(pyxel.KEY_3): self.iniciar_juego(3)
-        if pyxel.btnp(pyxel.KEY_4): self.iniciar_juego(4)
+    def update_menu(self):
+        if pyxel.btnp(pyxel.KEY_1):
+            self.iniciar_juego(1)
+        if pyxel.btnp(pyxel.KEY_2):
+            self.iniciar_juego(2)
+        if pyxel.btnp(pyxel.KEY_3):
+            self.iniciar_juego(3)
+        if pyxel.btnp(pyxel.KEY_4):
+            self.iniciar_juego(4)
 
     # Spawnear cajas
-    def gestionar_spawn(self) -> None:
+    def gestionar_spawn(self):
         self.__spawn_timer += 1
 
         minimo = 1 + (self.__marcador.puntos // self.__incremento_paquetes)
@@ -129,7 +136,7 @@ class Juego:
             self.nuevo_paquete()
 
     # Pasar de cinta
-    def gestionar_transferencias(self) -> None:
+    def gestionar_transferencias(self):
         for p in list(self.__paquetes):
             if p.cinta_actual == 0 and p.estado == "fin_spawn":
                 self.procesar_salida_spawn(p)
@@ -137,7 +144,7 @@ class Juego:
                 self.intentar_subir_nivel(p)
 
     # Logica salida spawn
-    def procesar_salida_spawn(self, p: Paquete) -> None:
+    def procesar_salida_spawn(self, p: Paquete):
         if self.__luigi.piso_actual == 0:
             self.__luigi.levantar_paquete()
             p.x = 315
@@ -146,7 +153,7 @@ class Juego:
             self.fallar_paquete(p)
 
     # Detectar personajes
-    def intentar_subir_nivel(self, p: Paquete) -> None:
+    def intentar_subir_nivel(self, p: Paquete):
         es_mario = (p.cinta_actual % 2 == 0)
         personaje = self.__mario if es_mario else self.__luigi
         offset = 0 if es_mario else 1
@@ -158,7 +165,7 @@ class Juego:
             self.fallar_paquete(p)
 
     # Mover a siguiente cinta
-    def mover_paquete_siguiente_cinta(self, p: Paquete) -> None:
+    def mover_paquete_siguiente_cinta(self, p: Paquete):
         self.__cintas[p.cinta_actual].quitar_paquete(p)
         idx_sig = p.cinta_actual + 1
 
@@ -174,7 +181,7 @@ class Juego:
             self.__marcador.sumar_punto(1)
 
     # Entrega y limpieza
-    def entregar_al_camion(self, p: Paquete) -> None:
+    def entregar_al_camion(self, p: Paquete):
         es_el_ultimo = (self.__camion.carga + 1 == self.__camion.capacidad_max)
         aceptado = self.__camion.recibir_paquete()
 
@@ -190,10 +197,7 @@ class Juego:
 
                 # 3. Mantenemos solo los paquetes que NO estén en la última cinta.
                 # Los de las cintas de abajo se quedan en la lista.
-                self.__paquetes = [
-                    pkg for pkg in self.__paquetes
-                    if pkg.cinta_actual != id_ultima_cinta
-                ]
+                self.__paquetes = [p for p in self.__paquetes if p.cinta_actual != id_ultima_cinta]
 
                 self.__spawn_timer = 0
                 return  # Salimos (el juego se pausará en el update por el estado del camión)
@@ -206,20 +210,26 @@ class Juego:
             self.__paquetes.remove(p)
 
     # Fallo y jefe
-    def fallar_paquete(self, p: Paquete) -> None:
+    def fallar_paquete(self, p: Paquete):
         self.__cintas[p.cinta_actual].quitar_paquete(p)
         p.estado = "perdido"
         self.__marcador.sumar_fallo()
 
         if p.cinta_actual == 0:
-            lado = "derecha" if p.x > 256 else "izquierda"
+            if p.x > 256:
+                lado = "derecha"
+            else:
+                lado ="izquierda"
         else:
-            lado = "derecha" if p.cinta_actual % 2 != 0 else "izquierda"
+            if p.cinta_actual % 2 != 0:
+                lado = "derecha"
+            else:
+                lado ="izquierda"
 
         self.__jefe.activar(lado, tipo="fallo")
 
     # Dibujar juego
-    def draw(self) -> None:
+    def draw(self):
         if self.__estado == "menu":
             self.draw_menu()
             return
@@ -230,15 +240,19 @@ class Juego:
         pyxel.cls(6)
         pyxel.bltm(0, 0, 0, 0, 0, 512, 256)
 
-        if self.__escenario: self.__escenario.draw_fondo()
+        if self.__escenario:
+            self.__escenario.draw_fondo()
 
-        for p in self.__paquetes: p.draw()
-        for c in self.__cintas: c.draw()
+        for p in self.__paquetes:
+            p.draw()
+
+        for c in self.__cintas:
+            c.draw()
         self.__camion.draw()
 
         self.__mario.draw()
-        paq_inv = any(p.cinta_actual == 0 and p.estado == "invisible"
-                      for p in self.__paquetes)
+        paq_inv = any(p.cinta_actual == 0 and p.estado == "invisible" for p in self.__paquetes)
+
         self.__luigi.draw(paq_inv)
 
         if self.__escenario: self.__escenario.draw_frente()
@@ -246,7 +260,7 @@ class Juego:
         self.__marcador.dibujar()
         self.draw_info_nivel()
 
-    def draw_menu(self) -> None:
+    def draw_menu(self):
         pyxel.cls(0)
         pyxel.text(220, 60, "PROYECTO MARIO", 7)
         pyxel.text(220, 100, "Pulsa 1 - Nivel FACIL", 11)
@@ -254,12 +268,12 @@ class Juego:
         pyxel.text(220, 130, "Pulsa 3 - Nivel EXTREMO", 8)
         pyxel.text(220, 145, "Pulsa 4 - Nivel CRAZY", pyxel.frame_count % 16)
 
-    def draw_gameover(self) -> None:
+    def draw_gameover(self):
         pyxel.cls(0)
         pyxel.text(230, 120, "GAME OVER!", 8)
         pyxel.text(205, 145, "Pulsa ENTER para salir", 7)
 
-    def draw_info_nivel(self) -> None:
+    def draw_info_nivel(self):
         nombres = {
             1: "NIVEL 1 - FACIL", 2: "NIVEL 2 - MEDIO",
             3: "NIVEL 3 - EXTREMO", 4: "NIVEL 4 - CRAZY"

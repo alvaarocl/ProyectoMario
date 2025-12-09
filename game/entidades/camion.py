@@ -11,36 +11,38 @@ class Camion:
 
     # --- Propiedades ---
     @property
-    def esta_bloqueando_juego(self) -> bool:
+    def esta_bloqueando_juego(self):
         return self.__estado != "activo"
 
     @property
-    def acaba_de_llegar(self) -> bool:
+    def acaba_de_llegar(self):
         return self.__acaba_de_llegar
 
     @property
-    def carga(self) -> int:
+    def carga(self):
         return self.__carga
 
     @property
-    def capacidad_max(self) -> int:
+    def capacidad_max(self):
         return self.__capacidad_max
 
     # Metodo para recibir paquetes
-    def recibir_paquete(self) -> bool:
-        if self.__estado != "activo":
-            return False
+    def recibir_paquete(self):
+        exito = False
 
-        self.__carga += 1
+        # Solo procedemos si el estado es activo
+        if self.__estado == "activo":
+            self.__carga += 1
 
-        # Si llega al tope, iniciamos secuencia de salida
-        if self.__carga >= self.__capacidad_max:
-            self.__estado = "humo"
-            self.__timer = 60
-        return True
+            # Si llega al tope, iniciamos secuencia de salida
+            if self.__carga >= self.__capacidad_max:
+                self.__estado = "humo"
+                self.__timer = 60
+            exito = True
+        return exito
 
     # Actualizar estados
-    def update(self) -> None:
+    def update(self):
         self.__acaba_de_llegar = False
 
         if self.__estado == "activo":
@@ -62,7 +64,7 @@ class Camion:
                 self.__acaba_de_llegar = True
 
     # Dibujar camión
-    def draw(self) -> None:
+    def draw(self):
         # Estáticos (siempre visibles)
         pyxel.blt(25, 180, 1, 0, 120, 88, 8, 0)
         pyxel.blt(5, 218, 2, 0, 0, 16, 32, 0)
