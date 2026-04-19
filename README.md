@@ -32,8 +32,6 @@ El objetivo del juego es coordinar a Mario y Luigi moviéndolos entre distintos 
 
 ## 🎬 Demostración
 
-> 💡 **Nota:** *Aquí puedes añadir tu GIF o video grabado (por ejemplo, con la extensión Remotion, OBS o ScreenToGif).*
-
 <p align="center">
   <h3>🎮 Menú del Juego</h3>
   <img src="assets/menu.gif" alt="Menu Demo" width="600">
