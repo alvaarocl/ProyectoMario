@@ -35,9 +35,13 @@ El objetivo del juego es coordinar a Mario y Luigi moviéndolos entre distintos 
 > 💡 **Nota:** *Aquí puedes añadir tu GIF o video grabado (por ejemplo, con la extensión Remotion, OBS o ScreenToGif).*
 
 <p align="center">
-  <!-- Reemplaza el enlace src con tu GIF/Video. Puedes usar un tag de video: -->
-  <!-- <video src="assets/demo.mp4" width="600" controls autoplay loop></video> -->
-  <img src="assets/demo.gif" alt="Gameplay Demo">
+  <h3>🎮 Menú del Juego</h3>
+  <img src="assets/menu.gif" alt="Menu Demo" width="600">
+</p>
+
+<p align="center">
+  <h3>📦 Gameplay en acción</h3>
+  <img src="assets/gameplay.gif" alt="Gameplay Demo" width="600">
 </p>
 
 ## ✨ Características
